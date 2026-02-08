@@ -478,12 +478,14 @@ class _CardMenuState extends State<CardMenu> {
         ],
       );
     } else {
-      return InkWell(
-        borderRadius: BorderRadius.circular(mSradius),
-        onTap: () => _activateTitleEdit(card),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6),
-          child: MText(text: card.title, fontSize: 18),
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(mSradius),
+          onTap: () => _activateTitleEdit(card),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6),
+            child: MText(text: card.title, fontSize: 18,overflow: TextOverflow.ellipsis,),
+          ),
         ),
       );
     }
