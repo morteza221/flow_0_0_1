@@ -93,7 +93,7 @@ class _MainAccountMenuState extends State<MainAccountMenu> {
     );
   }
 
-  Widget _buildText(text) {
+  Widget _buildText(String text) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: MText(text: text, fontSize: 14),
