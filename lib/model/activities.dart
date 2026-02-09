@@ -1,33 +1,35 @@
-// @HiveType(typeId: 9) // typeId: 1 (بعد از Team که 0 بود)
+import 'package:hive/hive.dart';
+part 'activities.g.dart';
+@HiveType(typeId: 9) // typeId: 1 (بعد از Team که 0 بود)
 class ActivityModel {
-  // @HiveField(0)
+  @HiveField(0)
   final int id;
 
-  // @HiveField(1)
+  @HiveField(1)
   final int boardId;
 
-  // @HiveField(2)
+  @HiveField(2)
   final int cardId;
 
-  // @HiveField(3)
+  @HiveField(3)
   final int userId;
 
-  // @HiveField(4)
+  @HiveField(4)
   final int messageId;
 
-  // @HiveField(5)
+  @HiveField(5)
   final String description;
 
-  // @HiveField(6)
+  @HiveField(6)
   final String type;
 
-  // @HiveField(7)
+  @HiveField(7)
   final String username;
 
-  // @HiveField(8)
+  @HiveField(8)
   final String userimage;
 
-  // @HiveField(9)
+  @HiveField(9)
   final DateTime? createdAt;
 
   ActivityModel({

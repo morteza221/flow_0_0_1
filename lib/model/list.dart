@@ -1,25 +1,27 @@
 
-import 'card.dart';
+import 'package:flow/model/card.dart';
+import 'package:hive/hive.dart';
 
-// @HiveType(typeId: 5)
+part 'list.g.dart';
+
+@HiveType(typeId: 6)
 class ListModel {
-  // @HiveField(0)
+  @HiveField(0)
   final int id;
 
-  // @HiveField(1)
+  @HiveField(1)
   final int position;
 
-  // @HiveField(2)
+  @HiveField(2)
   final String title;
 
-  // @HiveField(3)
+  @HiveField(3)
   final int boardId;
 
-  // @HiveField(4)
+  @HiveField(4)
   final DateTime? deletedAt;
 
   ListModel({
-    // required this.cards,
     required this.position,
     required this.id,
     required this.title,

@@ -1,20 +1,23 @@
 
 
-// @HiveType(typeId:7)
+import 'package:hive/hive.dart';
+part 'card_member.g.dart';
+
+@HiveType(typeId:8)
 class CardMemberModel {
-  // @HiveField(0)
+  @HiveField(0)
   final int id;
   
-  // @HiveField(1)
+  @HiveField(1)
   final String name;
   
-  // @HiveField(2)
+  @HiveField(2)
   final int memberId;
   
-  // @HiveField(3)
+  @HiveField(3)
   final int cardId;
   
-  // @HiveField(4)
+  @HiveField(4)
   final DateTime? joinedAt;
 
   CardMemberModel({

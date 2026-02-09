@@ -1,17 +1,27 @@
-import 'board.dart';
+import 'package:hive/hive.dart';
+part 'team.g.dart';
 
+@HiveType(typeId: 2)
 class TeamModel {
+  @HiveField(0)
   final int id;
+  @HiveField(1)
   final String name;
+  @HiveField(2)
   final String description;
+  @HiveField(3)
   final int ownerId;
+  @HiveField(4)
   final String logo;
+  @HiveField(5)
   final String slug;
+  @HiveField(6)
   final String isPublic;
+  @HiveField(7)
   final String roleUser;
-  final List<BoardModel> boards;
+  @HiveField(8)
   final DateTime updateAt;
-
+  @HiveField(9)
   TeamModel({
     required this.roleUser,
     required this.id,
@@ -21,24 +31,18 @@ class TeamModel {
     required this.logo,
     required this.slug,
     required this.isPublic,
-    required this.boards,
     required this.updateAt,
   });
 
   factory TeamModel.fromJson(Map<String, dynamic> json) {
     return TeamModel(
-      id: json['id']as int,
+      id: json['id'] as int,
       name: json['name'].toString(),
       description: json['description'].toString(),
-      ownerId: json['owner_id']as int,
+      ownerId: json['owner_id'] as int,
       logo: json['logo'].toString(),
       slug: json['slug'].toString(),
       isPublic: json['is_public'].toString(),
-      boards:
-          (json['boards'] as List?)
-              ?.map((board) => BoardModel.fromJson(board))
-              .toList() ??
-          [],
       roleUser: json['role_user'].toString(),
       updateAt: DateTime.parse(json['updated_at']),
     );
@@ -55,7 +59,6 @@ class TeamModel {
       'is_public': isPublic,
       'role_user': roleUser,
       "update_at": updateAt.toIso8601String(),
-      'boards': boards.map((board) => board.toJson()).toList(),
     };
   }
 
@@ -65,7 +68,6 @@ class TeamModel {
     String? isPublic,
     String? roleUser,
     DateTime? updateAt,
-    List<BoardModel>? boards,
   }) {
     return TeamModel(
       id: id,
@@ -76,7 +78,6 @@ class TeamModel {
       slug: slug,
       isPublic: isPublic ?? this.isPublic,
       roleUser: roleUser ?? this.roleUser,
-      boards: boards ?? this.boards,
       updateAt: updateAt ?? this.updateAt,
     );
   }

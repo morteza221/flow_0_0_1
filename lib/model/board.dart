@@ -1,36 +1,38 @@
+import 'package:hive/hive.dart';
+
 import 'background_board.dart';
+part 'board.g.dart';
 
-
-// @HiveType(typeId: 2)
+@HiveType(typeId: 4)
 class BoardModel {
-  // @HiveField(0)
+  @HiveField(0)
   final int id;
-  
-  // @HiveField(1)
+
+  @HiveField(1)
   final String title;
-  
-  // @HiveField(2)
+
+  @HiveField(2)
   final String visibility;
-  
-  // @HiveField(3)
+
+  @HiveField(3)
   final int teamId;
-  
-  // @HiveField(4)
+
+  @HiveField(4)
   final int creatorId;
-  
-  // @HiveField(5)
+
+  @HiveField(5)
   final String? role;
-  
-  // @HiveField(6)
+
+  @HiveField(6)
   final bool? isStarred;
-  
-  // @HiveField(7)
+
+  @HiveField(7)
   final BackgroundBoard background;
-  
-  // @HiveField(8)
+
+  @HiveField(8)
   final DateTime updateAt;
-  
-  // @HiveField(9)
+
+  @HiveField(9)
   final DateTime? deletedAt;
 
   BoardModel({
@@ -48,21 +50,22 @@ class BoardModel {
 
   factory BoardModel.fromJson(Map<String, dynamic> json) {
     return BoardModel(
-      id: json['id']as int,
+      id: json['id'] as int,
       title: json['title'].toString(),
       visibility: json['visibility'].toString(),
-      teamId: json['team_id']as int,
-      creatorId: json['creator_id']as int,
+      teamId: json['team_id'] as int,
+      creatorId: json['creator_id'] as int,
       isStarred: json['is_starred'] as bool,
       background: BackgroundBoard.fromJson(json['background']),
       role: json["role_user"].toString(),
       updateAt: DateTime.parse(json["updated_at"]),
-      deletedAt: json["deleted_at"] != null
-          ? DateTime.parse(json["deleted_at"])
-          : null,
+      deletedAt:
+          json["deleted_at"] != null
+              ? DateTime.parse(json["deleted_at"])
+              : null,
     );
   }
-  
+
   BoardModel copyWith({
     String? title,
     String? visibility,

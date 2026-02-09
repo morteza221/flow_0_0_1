@@ -1,38 +1,39 @@
+import 'package:hive/hive.dart';
+part 'message.g.dart';
 
-
-// @HiveType(typeId: 8)
+@HiveType(typeId: 9)
 class MessageModel {
-  // @HiveField(0)
+  @HiveField(0)
   final int id;
-  
-  // @HiveField(1)
+
+  @HiveField(1)
   final String type; // 'text', 'file', etc.
-  
-  // @HiveField(2)
+
+  @HiveField(2)
   final String content;
-  
-  // @HiveField(3)
+
+  @HiveField(3)
   final int senderId;
-  
-  // @HiveField(4)
+
+  @HiveField(4)
   final int cardId;
-  
-  // @HiveField(5)
+
+  @HiveField(5)
   final int? activityId;
-  
-  // @HiveField(6)
+
+  @HiveField(6)
   final bool isEdited;
-  
-  // @HiveField(7)
+
+  @HiveField(7)
   final String senderName;
-  
-  // @HiveField(8)
+
+  @HiveField(8)
   final String? senderImage;
-  
-  // @HiveField(9)
+
+  @HiveField(9)
   final DateTime createdAt;
-  
-  // @HiveField(10)
+
+  @HiveField(10)
   final DateTime updatedAt;
 
   MessageModel({

@@ -1,33 +1,35 @@
-// @HiveType(typeId: 6)
+import 'package:hive/hive.dart';
+part 'card.g.dart';
+@HiveType(typeId: 7)
 class CardModel {
-  // @HiveField(0)
+  @HiveField(0)
   final int id;
 
-  // @HiveField(1)
+  @HiveField(1)
   final String title;
 
-  // @HiveField(2)
+  @HiveField(2)
   final String? description;
 
-  // @HiveField(3)
+  @HiveField(3)
   final int itemListId;
 
-  // @HiveField(4)
+  @HiveField(4)
   final int ownerId;
 
-  // @HiveField(5)
+  @HiveField(5)
   final DateTime? startAt;
 
-  // @HiveField(6)
+  @HiveField(6)
   final DateTime? dueAt;
 
-  // @HiveField(7)
+  @HiveField(7)
   final int position;
 
-  // @HiveField(8)
+  @HiveField(8)
   final DateTime? deletedAt;
 
-  // @HiveField(9)
+  @HiveField(9)
   final bool isComplete;
 
   CardModel({

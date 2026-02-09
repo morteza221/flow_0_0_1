@@ -1,24 +1,27 @@
-// @HiveType(typeId: 3)
+import 'package:hive/hive.dart';
+part 'board_member.g.dart';
+
+@HiveType(typeId: 5)
 class BoardMemberModel {
-  // @HiveField(0)
+  @HiveField(0)
   final int id;
 
-  // @HiveField(1)
+  @HiveField(1)
   final String name;
 
-  // @HiveField(2)
+  @HiveField(2)
   final String image;
 
-  // @HiveField(3)
+  @HiveField(3)
   final int boardId;
 
-  // @HiveField(4)
+  @HiveField(4)
   final int userId;
 
-  // @HiveField(5)
+  @HiveField(5)
   final String role;
 
-  // @HiveField(6)
+  @HiveField(6)
   final DateTime? joinedAt;
 
   BoardMemberModel({
@@ -49,9 +52,10 @@ class BoardMemberModel {
       boardId: json["board_id"] as int,
       userId: json["user_id"] as int,
       role: json["role"].toString(),
-      joinedAt: (json["joined_at"]) != null
-          ? DateTime.parse(json["joined_at"])
-          : null,
+      joinedAt:
+          (json["joined_at"]) != null
+              ? DateTime.parse(json["joined_at"])
+              : null,
       name: json["user_name"].toString(),
       image: json["user_image"].toString(),
     );

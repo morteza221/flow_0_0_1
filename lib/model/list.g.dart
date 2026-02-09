@@ -1,44 +1,44 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of '../background_board.dart';
+part of 'list.dart';
 
 // **************************************************************************
 // TypeAdapterGenerator
 // **************************************************************************
 
-class BackgroundBoardAdapter extends TypeAdapter<BackgroundBoard> {
+class ListModelAdapter extends TypeAdapter<ListModel> {
   @override
-  final int typeId = 2;
+  final int typeId = 6;
 
   @override
-  BackgroundBoard read(BinaryReader reader) {
+  ListModel read(BinaryReader reader) {
     final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return BackgroundBoard(
+    return ListModel(
+      position: fields[1] as int,
       id: fields[0] as int,
-      name: fields[1] as String,
-      value: fields[2] as String,
-      type: fields[3] as String,
-      thumbnail: fields[4] as String?,
+      title: fields[2] as String,
+      boardId: fields[3] as int,
+      deletedAt: fields[4] as DateTime?,
     );
   }
 
   @override
-  void write(BinaryWriter writer, BackgroundBoard obj) {
+  void write(BinaryWriter writer, ListModel obj) {
     writer
       ..writeByte(5)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.name)
+      ..write(obj.position)
       ..writeByte(2)
-      ..write(obj.value)
+      ..write(obj.title)
       ..writeByte(3)
-      ..write(obj.type)
+      ..write(obj.boardId)
       ..writeByte(4)
-      ..write(obj.thumbnail);
+      ..write(obj.deletedAt);
   }
 
   @override
@@ -47,7 +47,7 @@ class BackgroundBoardAdapter extends TypeAdapter<BackgroundBoard> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is BackgroundBoardAdapter &&
+      other is ListModelAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }

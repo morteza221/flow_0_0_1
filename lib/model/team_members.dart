@@ -1,35 +1,36 @@
+import 'package:hive/hive.dart';
+part 'team_members.g.dart';
 
-
-// @HiveType(typeId: 1)
+@HiveType(typeId: 3)
 class TeamMemberModel {
-  // @HiveField(0)
+  @HiveField(0)
   final int id;
-  
-  // @HiveField(1)
+
+  @HiveField(1)
   final int teamid;
-  
-  // @HiveField(2)
+
+  @HiveField(2)
   final int userid;
-  
-  // @HiveField(3)
+
+  @HiveField(3)
   final String name;
-  
-  // @HiveField(4)
+
+  @HiveField(4)
   final String role;
-  
-  // @HiveField(5)
+
+  @HiveField(5)
   final String status;
-  
-  // @HiveField(6)
+
+  @HiveField(6)
   final DateTime joinedAt;
-  
-  // @HiveField(7)
+
+  @HiveField(7)
   final DateTime lastActivityAt;
-  
-  // @HiveField(8)
+
+  @HiveField(8)
   final DateTime createAt;
-  
-  // @HiveField(9)
+
+  @HiveField(9)
   final DateTime updatedAt;
 
   TeamMemberModel({
@@ -56,16 +57,16 @@ class TeamMemberModel {
       joinedAt: joinedAt,
       lastActivityAt: lastActivityAt,
       createAt: createAt,
-      updatedAt: updatedAt, 
+      updatedAt: updatedAt,
       name: name,
     );
   }
 
   factory TeamMemberModel.fromJson(Map<String, dynamic> json) {
     return TeamMemberModel(
-      id: json['id']as int,
-      teamid: json['team_id']as int,
-      userid: json['user_id']as int,
+      id: json['id'] as int,
+      teamid: json['team_id'] as int,
+      userid: json['user_id'] as int,
       role: json['role'].toString(),
       status: json['status'].toString(),
       joinedAt: DateTime.parse(json['created_at'] ?? DateTime.now().toString()),
@@ -73,11 +74,11 @@ class TeamMemberModel {
         json['last_activity_at'] ?? DateTime.now().toString(),
       ),
       createAt: DateTime.parse(json['create_at'] ?? DateTime.now().toString()),
-      updatedAt: DateTime.parse(json['update_at'] ?? DateTime.now().toString()), 
+      updatedAt: DateTime.parse(json['update_at'] ?? DateTime.now().toString()),
       name: json["name"].toString(),
     );
   }
-  
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
