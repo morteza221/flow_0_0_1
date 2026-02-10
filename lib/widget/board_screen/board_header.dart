@@ -37,24 +37,24 @@ class BoardHeader extends StatefulWidget {
 
 class _BoardHeaderState extends State<BoardHeader> {
   final TextEditingController _titleController = TextEditingController();
-  final MainController _teamController = Get.find<MainController>();
+  final MainController mainController = Get.find<MainController>();
   bool _isEditTitle = false;
   bool isLoadingStar = false;
 
   @override
   void initState() {
     super.initState();
-    // ✅ مقداردهی اولیه
-    _titleController.text =
-        _teamController.getBoardById(widget.boardId)?.title ?? '';
+    // مقداردهی اولیه
+    final board = mainController.getBoardById(widget.boardId);
+    _titleController.text = board?.title ?? '';
   }
 
   @override
   void didUpdateWidget(BoardHeader oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // ✅ اگر boardId تغییر کرد، title را آپدیت کن
+    // اگر boardId تغییر کرد، title را آپدیت کن
     if (oldWidget.boardId != widget.boardId) {
-      final board = _teamController.getBoardById(widget.boardId);
+      final board = mainController.getBoardById(widget.boardId);
       _titleController.text = board?.title ?? '';
     }
   }
@@ -65,18 +65,21 @@ class _BoardHeaderState extends State<BoardHeader> {
     super.dispose();
   }
 
-  // ✅ این تابع reactive است - هر بار برد جدید می‌گیرد
+  // این تابع reactive است - هر بار برد جدید می‌گیرد
   BoardModel? get _currentBoard {
-    return _teamController.getBoardById(widget.boardId);
+    return mainController.getBoardById(widget.boardId);
   }
 
   TeamModel? get _team {
-    return widget.team ?? _teamController.repo.currentTeam.value;
+    return widget.team ?? mainController.currentTeam.value;
   }
 
   void _handleTitleUpdate() async {
     final newTitle = _titleController.text.trim();
-    final currentTitle = _currentBoard?.title ?? '';
+    final board = _currentBoard;
+    if (board == null) return;
+    
+    final currentTitle = board.title;
 
     if (_isEditTitle && (newTitle.isEmpty || newTitle == currentTitle)) {
       setState(() => _isEditTitle = false);
@@ -84,31 +87,45 @@ class _BoardHeaderState extends State<BoardHeader> {
     }
 
     if (_isEditTitle && newTitle.isNotEmpty) {
-      // ✅ Optimistic update
-      _teamController.optimisticUpdateBoardFields(
-        boardId: widget.boardId,
-        title: newTitle,
-      );
+      // Optimistic update - باید این متد را به MainController اضافه کنید
+      _optimisticUpdateBoardTitle(newTitle);
 
       setState(() => _isEditTitle = false);
 
       AsyncQueue.addToQueue(
         task: () async {
-          await BoardService.edit(boardId: widget.boardId.toString(), title: newTitle);
+          await BoardService.edit(
+            boardId: widget.boardId.toString(), 
+            title: newTitle
+          );
         },
       );
     }
   }
 
+  // متد کمکی برای به‌روزرسانی اپتیمایستیک عنوان برد
+  void _optimisticUpdateBoardTitle(String title) {
+    final board = _currentBoard;
+    if (board == null) return;
+    
+    final updatedBoard = board.copyWith(title: title);
+    // ذخیره در Hive
+    mainController.hive.saveBoard(updatedBoard);
+    
+    // UI را به‌روزرسانی کنید
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   void _toggleStarred() async {
-    if (_currentBoard == null) return;
+    final board = _currentBoard;
+    if (board == null) return;
 
-    final newStarredStatus = !_currentBoard!.isStarred!;
+    final newStarredStatus = !board.isStarred!;
 
-    _teamController.optimisticUpdateBoardFields(
-      boardId: widget.boardId,
-      isStarred: newStarredStatus,
-    );
+    // به‌روزرسانی اپتیمایستیک - باید این متد را به MainController اضافه کنید
+    _optimisticUpdateBoardStar(newStarredStatus);
 
     setState(() {});
 
@@ -121,10 +138,26 @@ class _BoardHeaderState extends State<BoardHeader> {
     );
   }
 
+  // متد کمکی برای به‌روزرسانی اپتیمایستیک ستاره
+  void _optimisticUpdateBoardStar(bool isStarred) {
+    final board = _currentBoard;
+    if (board == null) return;
+    
+    final updatedBoard = board.copyWith(isStarred: isStarred);
+    // ذخیره در Hive
+    mainController.hive.saveBoard(updatedBoard);
+    
+    // UI را به‌روزرسانی کنید
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Widget _buildBoardTitle() {
     return Obx(() {
-      // ✅ این Obx باعث می‌شود هر بار برد آپدیت شد، این قسمت rebuild شود
-      final board = _teamController.getBoardById(widget.boardId);
+      // این Obx باعث می‌شود هر بار برد آپدیت شد، این قسمت rebuild شود
+      final board = mainController.getBoardById(widget.boardId);
+      if (board == null) return SizedBox();
 
       Widget buildChild() {
         if (_isEditTitle) {
@@ -140,12 +173,10 @@ class _BoardHeaderState extends State<BoardHeader> {
           );
         }
 
-        if (_team == null ||
-            board == null ||
-            !CheckAccess.editBoard(widget.boardId)) {
+        if (_team == null || !CheckAccess.editBoard(widget.boardId)) {
           return Center(
             child: MText(
-              text: board?.title ?? '',
+              text: board.title,
               fontSize: 18,
               color: Colors.white,
             ),
@@ -166,7 +197,10 @@ class _BoardHeaderState extends State<BoardHeader> {
         );
       }
 
-      return SizedBox(height: 36, child: IntrinsicWidth(child: buildChild()));
+      return SizedBox(
+        height: 36, 
+        child: IntrinsicWidth(child: buildChild())
+      );
     });
   }
 
@@ -213,11 +247,15 @@ class _BoardHeaderState extends State<BoardHeader> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      // ✅ کل هدر را در Obx بپیچ تا با تغییرات برد rebuild شود
-      final board = _teamController.getBoardById(widget.boardId);
+      // کل هدر را در Obx بپیچ تا با تغییرات برد rebuild شود
+      final board = mainController.getBoardById(widget.boardId);
 
       if (board == null) {
-        return MainHeaderStyle(height: 56, bgColor: Colors.black45, row: Row());
+        return MainHeaderStyle(
+          height: 56, 
+          bgColor: Colors.black45, 
+          row: Row()
+        );
       }
 
       final team = _team;
@@ -230,12 +268,11 @@ class _BoardHeaderState extends State<BoardHeader> {
           children: [
             Row(
               children: [
-
-                  MIcon(
-                    icon: Icons.more_vert_rounded,
-                    color: darkColors.icon,
-                    ontap: () => widget.onChangedMenu(4),
-                  ),
+                MIcon(
+                  icon: Icons.more_vert_rounded,
+                  color: darkColors.icon,
+                  ontap: () => widget.onChangedMenu(4),
+                ),
                 if (team != null &&
                     CheckAccess.editBoard(widget.boardId) &&
                     widget.screenWidth > 504)
@@ -281,7 +318,7 @@ class _BoardHeaderState extends State<BoardHeader> {
       child: MBtn(
         hpadding: 10,
         text: "اشتراک گذاری",
-        onprossed:() => widget.onChangedMenu(5),
+        onprossed: () => widget.onChangedMenu(5),
         backgroundColor: Colors.white,
         radius: mSradius,
         color: lightColors.mainText,

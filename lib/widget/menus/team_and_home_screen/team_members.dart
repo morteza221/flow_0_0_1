@@ -32,9 +32,9 @@ class TeamMembersMenu extends StatefulWidget {
 }
 
 class _TeamMembersMenuState extends State<TeamMembersMenu> {
-  final MainController controller = Get.find<MainController>();
   final RxList<TeamMemberModel> _teamMembers = <TeamMemberModel>[].obs;
-  
+  final MainController controller = Get.find<MainController>();
+
   bool searchMood = false;
   bool showdeleteMenu = false;
   TeamMemberModel? memberSelect;
@@ -43,6 +43,34 @@ class _TeamMembersMenuState extends State<TeamMembersMenu> {
   void initState() {
     super.initState();
     _loadTeamMembers();
+  }
+
+  void _loadTeamMembers() {
+    // ✅ تغییر: استفاده از متد جدید
+    _teamMembers.value = controller.getTeamMembersByTeam(widget.teamId);
+  }
+
+  void _removeMemberFromTeam(TeamMemberModel member) async {
+    final backup = member;
+
+    // ✅ تغییر: حذف از Hive
+    _teamMembers.removeWhere((m) => m.id == member.id);
+    controller.hive.deleteTeamMember(member.id);
+
+    await AsyncQueue.addToQueue(
+      task: () async {
+        await TeamMemberService.removeMember(
+          teamId: widget.teamId.toString(),
+          memberId: member.userid.toString(),
+        );
+      },
+      onError: (e) {
+        // در صورت خطا، بازگرداندن به Hive
+        _teamMembers.add(backup);
+        controller.hive.saveTeamMember(backup);
+        dd("Error removing member: $e");
+      },
+    );
   }
 
   @override
@@ -90,8 +118,7 @@ class _TeamMembersMenuState extends State<TeamMembersMenu> {
             desc: memberSelect!.id == UserService().currentUser!.id
                 ? "شما از تمام کارت‌های این صفحه حذف خواهید شد."
                 : "${memberSelect!.name} از تمامی کارت های این تابلو حذف می شود.",
-            textButton:
-                memberSelect!.id == UserService().currentUser!.id
+            textButton: memberSelect!.id == UserService().currentUser!.id
                 ? "خروج"
                 : "حذف",
             onChangedMenu: (p0) => setState(() {
@@ -107,88 +134,87 @@ class _TeamMembersMenuState extends State<TeamMembersMenu> {
     );
   }
 
-  void _loadTeamMembers() {
-    // استفاده از observe برای تغییرات
-    _teamMembers.value = controller.getTeamMembersByTeam(widget.teamId);
-  }
 
   Widget _buildTeamMembersList(bool checkAccess, TeamModel team) {
-    return Obx(() => Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: HeaderMenus(
-            close: () => widget.onChangedMenu(0),
-            title: "اعضای تیم",
-          ),
-        ),
-
-        Container(
-          constraints: BoxConstraints(maxHeight: heightContext(context) - 173),
-          child: MScrollBar(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildSectionTitle(
-                  "اعضای تیم",
-                  canAdd: CheckAccess.addTeamMember(widget.teamId),
-                ),
-                const SizedBox(height: 4),
-
-                if (_teamMembers.isEmpty)
-                  _buildEmptyState("هیچ عضوی در این تیم نیست")
-                else
-                  ..._teamMembers.map((member) {
-                    final bool isSelf =
-                        member.userid == UserService().currentUser!.id;
-
-                    final bool canChangeRole =
-                        !isSelf &&
-                        CheckAccess.canChangeTeamMemberRole(
-                          team: team,
-                          targetMember: member,
-                        );
-
-                    final bool canRemove =
-                        CheckAccess.canRemoveTeamMember(
-                          team: team,
-                          targetMember: member,
-                        );
-
-                    return MemberItemTeam(
-                      canChangeRole: canChangeRole,
-                      ownerId: team.ownerId.toString(),
-                      member: member,
-                      canRemove: canRemove,
-                      onTap: (action) async {
-                        print(
-                          '🖱️ MemberItemTeam tapped: ${member.name}, action: $action',
-                        );
-
-                        if (action == "admin" || action == "member") {
-                          await TeamMemberService.update(
-                            widget.teamId.toString(),
-                            member.userid.toString(),
-                            action,
-                          );
-                          _loadTeamMembers();
-                        } else if (action == "delete") {
-                          print('🗑️ Delete requested for ${member.name}');
-                          setState(() {
-                            showdeleteMenu = true;
-                            memberSelect = member;
-                          });
-                        }
-                      },
-                    );
-                  }).toList(),
-              ],
+    return Obx(
+      () => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: HeaderMenus(
+              close: () => widget.onChangedMenu(0),
+              title: "اعضای تیم",
             ),
           ),
-        ),
-      ],
-    ));
+
+          Container(
+            constraints: BoxConstraints(
+              maxHeight: heightContext(context) - 173,
+            ),
+            child: MScrollBar(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildSectionTitle(
+                    "اعضای تیم",
+                    canAdd: CheckAccess.addTeamMember(widget.teamId),
+                  ),
+                  const SizedBox(height: 4),
+
+                  if (_teamMembers.isEmpty)
+                    _buildEmptyState("هیچ عضوی در این تیم نیست")
+                  else
+                    ..._teamMembers.map((member) {
+                      final bool isSelf =
+                          member.userid == UserService().currentUser!.id;
+
+                      final bool canChangeRole =
+                          !isSelf &&
+                          CheckAccess.canChangeTeamMemberRole(
+                            team: team,
+                            targetMember: member,
+                          );
+
+                      final bool canRemove = CheckAccess.canRemoveTeamMember(
+                        team: team,
+                        targetMember: member,
+                      );
+
+                      return MemberItemTeam(
+                        canChangeRole: canChangeRole,
+                        ownerId: team.ownerId.toString(),
+                        member: member,
+                        canRemove: canRemove,
+                        onTap: (action) async {
+                          print(
+                            '🖱️ MemberItemTeam tapped: ${member.name}, action: $action',
+                          );
+
+                          if (action == "admin" || action == "member") {
+                            await TeamMemberService.update(
+                              widget.teamId.toString(),
+                              member.userid.toString(),
+                              action,
+                            );
+                            _loadTeamMembers();
+                          } else if (action == "delete") {
+                            print('🗑️ Delete requested for ${member.name}');
+                            setState(() {
+                              showdeleteMenu = true;
+                              memberSelect = member;
+                            });
+                          }
+                        },
+                      );
+                    }).toList(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildSectionTitle(String text, {required bool canAdd}) {
@@ -233,23 +259,4 @@ class _TeamMembersMenuState extends State<TeamMembersMenu> {
     }
   }
 
-  void _removeMemberFromTeam(TeamMemberModel member) async {
-    final backup = member;
-
-    // حذف موقت از لیست observable
-    _teamMembers.removeWhere((m) => m.id == member.id);
-
-    await AsyncQueue.addToQueue(
-      task: () async {
-        await TeamMemberService.removeMember(
-          teamId: widget.teamId.toString(),
-          memberId: member.userid.toString(),
-        );
-      },
-      onError: (e) {
-        _teamMembers.add(backup);
-        dd("Error removing member: $e");
-      },
-    );
-  }
 }

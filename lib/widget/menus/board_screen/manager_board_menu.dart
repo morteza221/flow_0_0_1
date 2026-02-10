@@ -5,7 +5,6 @@ import 'package:flow/widget/menus/board_screen/archived_menu.dart';
 import 'package:flow/widget/menus/board_screen/board_members.dart';
 import 'package:flow/widget/menus/board_screen/board_options_menu.dart';
 import 'package:flow/widget/menus/board_screen/board_visibility.dart';
-import 'package:flow/widget/menus/relations_w_cards/card_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

@@ -25,16 +25,18 @@ class TeamUi extends StatefulWidget {
 }
 
 class _TeamUiState extends State<TeamUi> {
-  final MainController teamController = Get.find<MainController>();
+  final MainController mainController = Get.find<MainController>();
   
   @override
   Widget build(BuildContext context) {
-    
     return Obx(() {
-      final isCurrentTeam = teamController.repo.currentTeam.value?.id == widget.team.id;
+      final isCurrentTeam = mainController.currentTeam.value?.id == widget.team.id;
       
-      // 🔴 این خط تغییر کرد: بردها رو از Controller میگیریم
-final boards = (teamController.repo.boardsByTeam[widget.team.id] ?? []).where((b) => b.deletedAt == null).toList();
+      // ✅ تغییر: بردها را از MainController می‌گیریم
+      final boards = mainController.getBoardsByTeam(widget.team.id)
+          .where((b) => b.deletedAt == null)
+          .toList();
+      
       return Container(
         margin: const EdgeInsets.symmetric(vertical: 24),
         child: Column(
@@ -43,7 +45,7 @@ final boards = (teamController.repo.boardsByTeam[widget.team.id] ?? []).where((b
           children: [
             GestureDetector(
               onTap: () {
-                teamController.selectTeam(widget.team.id);
+                mainController.selectTeam(widget.team.id);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
@@ -64,7 +66,7 @@ final boards = (teamController.repo.boardsByTeam[widget.team.id] ?? []).where((b
             options(widget.team),
             const SizedBox(height: 12),
             
-            // 🔴 اینجا هم تغییر کرد: از boards جدید استفاده میکنیم
+            // ✅ استفاده از boards جدید
             if (boards.isEmpty) boardempty(widget.team),
             if (boards.isNotEmpty)
               Wrap(
@@ -76,7 +78,6 @@ final boards = (teamController.repo.boardsByTeam[widget.team.id] ?? []).where((b
                 spacing: 12,
                 children: List.generate(boards.length, (index) {
                   final board = boards[index];
-
                   return SizedBox(
                     width: widget.boardWidth,
                     child: MBoardUi(board: board),
@@ -94,7 +95,7 @@ final boards = (teamController.repo.boardsByTeam[widget.team.id] ?? []).where((b
       hoverColor: ThemeHelper.hover(context),
       borderRadius: BorderRadius.circular(mSradius),
       onTap: () {
-        teamController.selectTeam(team.id);
+        mainController.selectTeam(team.id);
         widget.onChangedMenu(2);
       },
       child: Container(
@@ -114,29 +115,29 @@ final boards = (teamController.repo.boardsByTeam[widget.team.id] ?? []).where((b
       [
         "اعضاء",
         () {
-          teamController.selectTeam(selectedTeam.id);
+          mainController.selectTeam(selectedTeam.id);
           widget.onChangedMenu(10);
-          dd(widget.team.id);
+          dd(selectedTeam.id);
         },
       ],
       [
         "تنظیمات",
         () async {
-          teamController.selectTeam(selectedTeam.id);
+          mainController.selectTeam(selectedTeam.id);
           widget.onChangedMenu(9);
         },
       ],
       [
         "افزودن تخته",
         () {
-          teamController.selectTeam(selectedTeam.id);
+          mainController.selectTeam(selectedTeam.id);
           widget.onChangedMenu(2);
         },
       ],
       [
         "ارتقاء",
         () {
-          teamController.selectTeam(selectedTeam.id);
+          mainController.selectTeam(selectedTeam.id);
         },
       ],
     ];

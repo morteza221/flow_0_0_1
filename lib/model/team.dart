@@ -1,7 +1,7 @@
 import 'package:hive/hive.dart';
 part 'team.g.dart';
 
-@HiveType(typeId: 2)
+@HiveType(typeId: 1)
 class TeamModel {
   @HiveField(0)
   final int id;

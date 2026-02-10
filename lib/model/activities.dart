@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
 part 'activities.g.dart';
-@HiveType(typeId: 9) // typeId: 1 (بعد از Team که 0 بود)
+@HiveType(typeId: 8) // typeId: 1 (بعد از Team که 0 بود)
 class ActivityModel {
   @HiveField(0)
   final int id;

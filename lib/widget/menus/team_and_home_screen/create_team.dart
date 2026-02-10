@@ -9,6 +9,7 @@ import 'package:flow/widget/common/btn.dart';
 import 'package:flow/widget/common/text.dart';
 import 'package:flow/widget/common/text_field.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class CreateTeam extends StatefulWidget {
   final Function(int) onChangedMenu;
@@ -22,16 +23,17 @@ class CreateTeam extends StatefulWidget {
 class _CreateTeamState extends State<CreateTeam> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
+  final MainController controller = Get.find<MainController>();
 
   String get name => _nameController.text.trim();
   String get desc => _descController.text.trim();
   bool correctTitle = false;
 
   @override
-  dispose() {
+  void dispose() {
+    _nameController.dispose();
+    _descController.dispose();
     super.dispose();
-    _nameController.clear();
-    _descController.clear();
   }
 
   @override
@@ -85,7 +87,6 @@ class _CreateTeamState extends State<CreateTeam> {
               
                       createTeamBtn(),
                       SizedBox(height: 7),
-
                     ],
                   ),
                 ),
@@ -97,30 +98,23 @@ class _CreateTeamState extends State<CreateTeam> {
     );
   }
 
-  //title widgets
-  Widget titles(
-    String title, {
-    MainAxisAlignment mainAxisAlignment = MainAxisAlignment.end,
-  }) {
+  Widget titles(String title, {MainAxisAlignment mainAxisAlignment = MainAxisAlignment.end}) {
     return Row(
       mainAxisAlignment: mainAxisAlignment,
       children: [MText(text: title, fontSize: 15, fontWeight: FontWeight.w400)],
     );
   }
 
-  //lead text for create teams titr
   Widget leadText() {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: MText(
-        text:
-            "با آسان‌تر کردن دسترسی همه به تابلوها در یک مکان، بهره‌وری خود را افزایش دهید.",
+        text: "با آسان‌تر کردن دسترسی همه به تابلوها در یک مکان، بهره‌وری خود را افزایش دهید.",
         textAlign: TextAlign.center,
       ),
     );
   }
 
-  //background board selected
   Widget previewBg() {
     return Center(
       child: SizedBox(
@@ -133,7 +127,6 @@ class _CreateTeamState extends State<CreateTeam> {
     );
   }
 
-  //title textfield
   Widget nameTextField() {
     return SizedBox(
       height: 36,
@@ -146,18 +139,13 @@ class _CreateTeamState extends State<CreateTeam> {
         radius: mSpadding,
         onChanged: (v) {
           setState(() {
-            if (name.isNotEmpty) {
-              correctTitle = true;
-            } else {
-              correctTitle = false;
-            }
+            correctTitle = name.isNotEmpty;
           });
         },
       ),
     );
   }
 
-  //required title text
   Widget leadnameTitle() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
@@ -171,7 +159,6 @@ class _CreateTeamState extends State<CreateTeam> {
     );
   }
 
-  //description textfield
   Widget descTextField() {
     return SizedBox(
       height: 160,
@@ -190,19 +177,16 @@ class _CreateTeamState extends State<CreateTeam> {
     );
   }
 
-  //text lead description
   Widget descText() {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: MText(
-        text:
-            "با چند کلمه در مورد فضای کاری خود، اعضای خود را با خود همراه کنید.",
+        text: "با چند کلمه در مورد فضای کاری خود، اعضای خود را با خود همراه کنید.",
         textAlign: TextAlign.justify,
       ),
     );
   }
 
-  // create btn
   Widget createTeamBtn() {
     return SizedBox(
       height: 32,
@@ -212,7 +196,8 @@ class _CreateTeamState extends State<CreateTeam> {
               text: "ایجاد کنید",
               onprossed: () async {
                 final newTeam = await TeamService.create(name, desc, "0");
-                MainController().addOrUpdateTeam(newTeam);
+                // ✅ استفاده از controller موجود به جای MainController()
+                controller.hive.saveTeam(newTeam);
                 widget.onChangedMenu(0);
               },
               radius: mSradius,

@@ -7,11 +7,13 @@ import 'package:flow/screen/auth/login.dart';
 import 'package:flow/screen/auth/signup.dart';
 import 'package:flow/screen/mobile/home.dart';
 import 'package:flow/utils/dd.dart';
+import 'package:flow/utils/hive_controller.dart';
 import 'package:flow/utils/singelton/user_service.dart';
 import 'package:flow/widget/common/alert.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+
 
 class Auth {
   static Future<void> sendCode(email, context) async {
@@ -118,6 +120,7 @@ class Auth {
   }
 
   static Future<void> logout() async {
+   await HiveController().clearAll();
     final r =await http.delete(Uri.parse("$url/users/logout"), headers: Auth.header);
     dd(r.statusCode);
     await UserService().logout();

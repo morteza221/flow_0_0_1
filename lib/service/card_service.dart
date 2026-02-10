@@ -74,9 +74,9 @@ class CardService {
   }
 
   static Future<void> move(
-    String cardId,
-    String listId,
-    String position,
+  {required  String cardId,
+ required   String listId,
+    String? position,}
   ) async {
     dd("start");
     final r = await http.put(

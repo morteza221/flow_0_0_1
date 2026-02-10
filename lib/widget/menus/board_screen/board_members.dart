@@ -1,4 +1,3 @@
-
 import 'package:flow/model/board_member.dart';
 import 'package:flow/service/board_member_service.dart';
 import 'package:flow/theme/theme_helper.dart';
@@ -19,8 +18,6 @@ import 'package:flow/widget/common/text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-// اضافه کردن import ویجت جدید
-
 class BoardMembersMenu extends StatefulWidget {
   final Function(int) onChangedMenu;
   final int boardId;
@@ -36,7 +33,7 @@ class BoardMembersMenu extends StatefulWidget {
 
 class _BoardMembersMenuState extends State<BoardMembersMenu> {
   final MainController controller = Get.find<MainController>();
-
+  
   bool searchMood = false;
   bool showdeleteMenu = false;
   BoardMemberModel? memberSelect;
@@ -46,11 +43,6 @@ class _BoardMembersMenuState extends State<BoardMembersMenu> {
   void initState() {
     super.initState();
     _loadBoardMembers();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   int get countAdmin {
@@ -77,17 +69,15 @@ class _BoardMembersMenuState extends State<BoardMembersMenu> {
                 if (!searchMood)
                   _buildBoardMembersList(checkAccess)
                 else
-                  // فقط بخش جستجو در BoardMembersMenu
                   AddMemberSearchWidget(
                     targetId: widget.boardId,
                     existingMembers: _boardMembers,
                     onReturnToMembersList: _returnToMembersList,
                     onLoadMembers: _loadBoardMembers,
                     getUserIdFromMember: (member) {
-                      // تبدیل TeamMemberModel به userId
                       final boardMember = member as BoardMemberModel;
                       return boardMember.userId.toString();
-                    }, // برای BoardMemberModel
+                    },
                   ),
               ],
             ),
@@ -96,7 +86,7 @@ class _BoardMembersMenuState extends State<BoardMembersMenu> {
         if (showdeleteMenu)
           DeleteMenu(
             alignment: Alignment.center,
-            title: memberSelect!.id== UserService().currentUser!.id
+            title: memberSelect!.id == UserService().currentUser!.id
                 ? "خروج از تخته"
                 : "حذف از تخته",
             desc: countAdmin > 2 && memberSelect!.role == "admin"
@@ -104,8 +94,7 @@ class _BoardMembersMenuState extends State<BoardMembersMenu> {
                 : memberSelect!.id == UserService().currentUser!.id
                 ? "شما از تمام کارت‌های این صفحه حذف خواهید شد."
                 : "${memberSelect!.name} از تمامی کارت های این تابلو حذف می شود.",
-            textButton:
-                memberSelect!.id == UserService().currentUser!.id
+            textButton: memberSelect!.id == UserService().currentUser!.id
                 ? "خروج"
                 : "حذف",
             onChangedMenu: (p0) => setState(() {
@@ -125,6 +114,7 @@ class _BoardMembersMenuState extends State<BoardMembersMenu> {
 
   void _loadBoardMembers() {
     setState(() {
+      // استفاده از MainController جدید
       _boardMembers = controller.getBoardMembersByBoard(widget.boardId);
     });
   }
@@ -160,12 +150,9 @@ class _BoardMembersMenuState extends State<BoardMembersMenu> {
                       String() => "کاربر",
                     };
 
-                    final bool isSelf =
-                        e.userId == UserService().currentUser!.id;
-                    final bool canEditRole =
-                        CheckAccess.editBoard(widget.boardId) && !isSelf;
-                    final bool canRemoveMember =
-                        !isSelf; // می‌تونی قوانین حذف رو اینجا هم تنظیم کنی
+                    final bool isSelf = e.userId == UserService().currentUser!.id;
+                    final bool canEditRole = CheckAccess.editBoard(widget.boardId) && !isSelf;
+                    final bool canRemoveMember = !isSelf;
 
                     return MemberItem(
                       member: e,
@@ -200,16 +187,19 @@ class _BoardMembersMenuState extends State<BoardMembersMenu> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Row(
-        mainAxisAlignment:CheckAccess.editBoard(widget.boardId)? MainAxisAlignment.spaceBetween:MainAxisAlignment.end,
+        mainAxisAlignment: CheckAccess.editBoard(widget.boardId) 
+            ? MainAxisAlignment.spaceBetween 
+            : MainAxisAlignment.end,
         children: [
-          if(CheckAccess.editBoard(widget.boardId)) MIcon(
-            icon: Icons.person_add_alt,
-            ontap: () {
-              setState(() {
-                searchMood = true;
-              });
-            },
-          ),
+          if(CheckAccess.editBoard(widget.boardId)) 
+            MIcon(
+              icon: Icons.person_add_alt,
+              ontap: () {
+                setState(() {
+                  searchMood = true;
+                });
+              },
+            ),
           Opacity(opacity: 0.5, child: MText(text: text)),
         ],
       ),

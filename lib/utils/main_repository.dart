@@ -1,227 +1,201 @@
-import 'package:flow/model/activities.dart';
-import 'package:flow/model/board.dart';
-import 'package:flow/model/board_member.dart';
-import 'package:flow/model/card.dart';
-import 'package:flow/model/card_member.dart';
-import 'package:flow/model/list.dart';
-import 'package:flow/model/team.dart';
-import 'package:flow/model/team_members.dart';
-import 'package:get/get.dart';
+// // lib/domain/repositories/main_repository.dart
+// import 'package:flow/utils/hive_controller.dart';
+// import 'package:get/get.dart';
+// import 'package:flow/model/team.dart';
+// import 'package:flow/model/board.dart';
+// import 'package:flow/model/list.dart';
+// import 'package:flow/model/card.dart';
 
-class MainRepository {
-  static final MainRepository _instance = MainRepository._internal();
-  factory MainRepository() => _instance;
-  MainRepository._internal();
+// class MainRepository {
+//   // Observable streams from Hive
+//   final RxList<TeamModel> teams = <TeamModel>[].obs;
+//   final RxMap<int, TeamModel> teamsMap = <int, TeamModel>{}.obs;
+//   final RxMap<int, List<BoardModel>> boardsByTeam = <int, List<BoardModel>>{}.obs;
+//   final RxMap<int, BoardModel> boardsMap = <int, BoardModel>{}.obs;
+//   final RxMap<int, List<ListModel>> listsByBoard = <int, List<ListModel>>{}.obs;
+//   final RxMap<int, List<CardModel>> cardsByList = <int, List<CardModel>>{}.obs;
 
-  // ==================== متغیرهای Observable ====================
+//   final Rx<TeamModel?> currentTeam = Rx<TeamModel?>(null);
+//   final RxInt syncToken = 0.obs;
 
-  // تیم‌ها
-  final RxList<TeamModel> teams = <TeamModel>[].obs;
-  final RxMap<int, TeamModel> teamsMap = <int, TeamModel>{}.obs; // String → int
+//   // Constructor
+//   MainRepository() {
+//     _init();
+//   }
 
-  // اعضای تیم
-  final RxMap<int, TeamMemberModel> teamMembersMap = <int, TeamMemberModel>{}.obs; // String → int
-  final RxMap<int, List<TeamMemberModel>> teamMembersByTeam = <int, List<TeamMemberModel>>{}.obs; // String → int
+//   Future<void> _init() async {
+//     // Initialize Hive
+//     await HiveController.init();
+    
+//     // Load initial data from Hive
+//     _loadFromHive();
+    
+//     // Set up watchers
+//     _setupWatchers();
+//   }
 
-  // بردها
-  final RxMap<int, List<BoardModel>> boardsByTeam = <int, List<BoardModel>>{}.obs; // String → int
-  final RxMap<int, BoardModel> boardsMap = <int, BoardModel>{}.obs; // String → int
+//   void _loadFromHive() {
+//     // Load teams
+//     final hiveTeams = HiveController.getTeams();
+//     teams.value = hiveTeams;
+//     teamsMap.value = {for (var team in hiveTeams) team.id: team};
 
-  // لیست‌ها
-  final RxMap<int, List<ListModel>> listsByBoard = <int, List<ListModel>>{}.obs; // String → int
-  final RxMap<int, ListModel> listsMap = <int, ListModel>{}.obs; // String → int
+//     // Load sync token
+//     syncToken.value = HiveController.getSyncToken();
 
-  // کارت‌ها
-  final RxMap<int, List<CardModel>> cardsByList = <int, List<CardModel>>{}.obs; // String → int
-  final RxMap<int, CardModel> cardsMap = <int, CardModel>{}.obs; // String → int
+//     // Rebuild relations
+//     _rebuildRelations();
+//   }
 
-  // کارت ممبرها
-  final RxMap<int, List<CardMemberModel>> cardMembersByCard = <int, List<CardMemberModel>>{}.obs; // String → int
-  final RxMap<int, CardMemberModel> cardMembersMap = <int, CardMemberModel>{}.obs; // String → int
+//   void _setupWatchers() {
+//     // Watch for changes in Hive
+//     HiveController.watchTeams().listen((hiveTeams) {
+//       teams.value = hiveTeams;
+//       teamsMap.value = {for (var team in hiveTeams) team.id: team};
+//       _rebuildRelations();
+//     });
 
-  // فعالیت‌ها
-  final RxMap<int, List<ActivityModel>> activitiesByCard = <int, List<ActivityModel>>{}.obs; // String → int
-  final RxMap<int, List<ActivityModel>> activitiesByBoard = <int, List<ActivityModel>>{}.obs; // String → int
-  final RxMap<int, ActivityModel> activitiesMap = <int, ActivityModel>{}.obs; // String → int
+//     HiveController.watchBoards().listen((hiveBoards) {
+//       boardsMap.value = {for (var board in hiveBoards) board.id: board};
+//       _rebuildBoardRelations();
+//     });
+//   }
 
-  // اعضای برد
-  final RxMap<int, List<BoardMemberModel>> boardMembersByBoard = <int, List<BoardMemberModel>>{}.obs; // String → int
-  final RxMap<int, BoardMemberModel> boardMembersMap = <int, BoardMemberModel>{}.obs; // String → int
+//   void _rebuildRelations() {
+//     // Rebuild boardsByTeam
+//     final allBoards = HiveController.getBoards();
+//     final newBoardsByTeam = <int, List<BoardModel>>{};
+    
+//     for (var board in allBoards) {
+//       newBoardsByTeam[board.teamId] ??= [];
+//       newBoardsByTeam[board.teamId]!.add(board);
+//     }
+    
+//     boardsByTeam.value = newBoardsByTeam;
 
-  // تیم فعلی
-  final Rx<TeamModel?> currentTeam = Rx<TeamModel?>(null);
+//     // Rebuild listsByBoard
+//     final allLists = HiveController.getLists();
+//     final newListsByBoard = <int, List<ListModel>>{};
+    
+//     for (var list in allLists) {
+//       newListsByBoard[list.boardId] ??= [];
+//       newListsByBoard[list.boardId]!.add(list);
+//     }
+    
+//     listsByBoard.value = newListsByBoard;
 
-  // syncToken
-  final RxInt syncToken = 0.obs;
+//     // Rebuild cardsByList
+//     final allCards = HiveController.getCards();
+//     final newCardsByList = <int, List<CardModel>>{};
+    
+//     for (var card in allCards) {
+//       newCardsByList[card.itemListId] ??= [];
+//       newCardsByList[card.itemListId]!.add(card);
+//     }
+    
+//     cardsByList.value = newCardsByList;
+//   }
 
-  // ==================== متدهای کمکی ====================
+//   void _rebuildBoardRelations() {
+//     // Logic for rebuilding board-specific relations
+//   }
 
-  List<BoardModel> getAllStarredBoards() {
-    return boardsMap.values.where((board) => board.isStarred!).toList();
-  }
+//   // ==================== Public Methods ====================
 
-  // اصلاح: پارامتر String → int
-  List<BoardModel> getBoardsByTeam(int teamId) { // String → int
-    return boardsByTeam[teamId] ?? [];
-  }
+//   // تیم‌ها
+//   Future<void> saveTeams(List<TeamModel> teamsList) async {
+//     await HiveController.saveTeams(teamsList);
+//   }
 
-  // تیم‌ها با بردهایشان
-  Map<TeamModel, List<BoardModel>> getTeamsWithBoards() {
-    final Map<TeamModel, List<BoardModel>> result = {};
-    for (final team in teams) {
-      result[team] = getBoardsByTeam(team.id); // .toString() حذف شد
-    }
-    return result;
-  }
+//   List<TeamModel> getTeams() => teams;
 
-  // لیست‌های یک برد با کارت‌هایشان - اصلاح: String → int
-  Map<ListModel, List<CardModel>> getListsWithCards(int boardId) { // String → int
-    final Map<ListModel, List<CardModel>> result = {};
-    final lists = listsByBoard[boardId] ?? [];
-    for (final list in lists) {
-      result[list] = cardsByList[list.id] ?? []; // list.id از int است
-    }
-    return result;
-  }
+//   TeamModel? getTeamById(int teamId) => teamsMap[teamId];
 
-  // کارت‌های آرشیو شده یک برد - اصلاح: String → int
-  List<CardModel> getArchivedCardsByBoard(int boardId) { // String → int
-    final allCards = cardsMap.values
-        .where((card) => card.deletedAt != null)
-        .toList();
-    final listsInBoard =
-        listsByBoard[boardId]?.map((list) => list.id).toSet() ?? {};
-    return allCards
-        .where((card) => listsInBoard.contains(card.itemListId))
-        .toList();
-  }
+//   void selectTeam(int teamId) {
+//     currentTeam.value = teamsMap[teamId];
+//   }
 
-  // لیست‌های آرشیو شده یک برد - اصلاح: String → int
-  List<ListModel> getArchivedListsByBoard(int boardId) { // String → int
-    return (listsByBoard[boardId] ?? [])
-        .where((list) => list.deletedAt != null)
-        .toList();
-  }
+//   // بردها
+//   Future<void> saveBoards(List<BoardModel> boardsList) async {
+//     await HiveController.saveBoards(boardsList);
+//   }
 
-  // فعالیت‌های یک برد - اصلاح: String → int
-  List<ActivityModel> getActivitiesByBoard(int boardId) { // String → int
-    return activitiesByBoard[boardId] ?? [];
-  }
+//   List<BoardModel> getBoardsByTeam(int teamId) {
+//     return boardsByTeam[teamId] ?? [];
+//   }
 
-  // فعالیت‌های یک کارت - اصلاح: String → int
-  List<ActivityModel> getActivitiesByCard(int cardId) { // String → int
-    return activitiesByCard[cardId] ?? [];
-  }
+//   BoardModel? getBoardById(int boardId) => boardsMap[boardId];
 
-  // دریافت کارت با ایدی - اصلاح: String → int
-  CardModel? getCardById(int cardId) { // String → int
-    return cardsMap[cardId];
-  }
+//   // لیست‌ها
+//   List<ListModel> getListsByBoard(int boardId) {
+//     return listsByBoard[boardId] ?? [];
+//   }
 
-  // بردهای آرشیو شده یک تیم - اصلاح: String → int
-  List<BoardModel> getArchivedBoardsByTeam(int teamId) { // String → int
-    return (boardsByTeam[teamId] ?? [])
-        .where((board) => board.deletedAt != null)
-        .toList();
-  }
+//   // کارت‌ها
+//   List<CardModel> getCardsByList(int listId) {
+//     return cardsByList[listId] ?? [];
+//   }
 
-  // ==================== متدهای جدید ====================
+//   CardModel? getCardById(int cardId) {
+//     return HiveController.getCardById(cardId);
+//   }
 
-  // گرفتن اعضای یک کارت - اصلاح: String → int
-  List<CardMemberModel> getCardMembersByCard(int cardId) { // String → int
-    return cardMembersByCard[cardId] ?? [];
-  }
+//   // Sync Token
+//   Future<void> updateSyncToken(int token) async {
+//     syncToken.value = token;
+//     await HiveController.setSyncToken(token);
+//   }
 
-  // گرفتن همه کارت‌هایی که یک کاربر عضو آنهاست - اصلاح: String → int
-  List<CardModel> getCardsByUserMember(int userId) { // String → int
-    final List<CardModel> result = [];
-    for (final cardMember in cardMembersMap.values) {
-      final card = cardsMap[cardMember.cardId];
-      if (card != null) {
-        result.add(card);
-      }
-    }
-    return result;
-  }
+//   // داده‌های ترکیبی
+//   Map<TeamModel, List<BoardModel>> getTeamsWithBoards() {
+//     final result = <TeamModel, List<BoardModel>>{};
+//     for (final team in teams) {
+//       result[team] = getBoardsByTeam(team.id);
+//     }
+//     return result;
+//   }
 
-  // حذف تمامی کارت ممبرهای یک کارت - اصلاح: String → int
-  void removeAllCardMembersByCard(int cardId) { // String → int
-    final members = cardMembersByCard[cardId] ?? [];
-    for (final member in members) {
-      cardMembersMap.remove(member.id);
-    }
-    cardMembersByCard.remove(cardId);
-  }
+//   Map<ListModel, List<CardModel>> getListsWithCards(int boardId) {
+//     final result = <ListModel, List<CardModel>>{};
+//     final lists = getListsByBoard(boardId);
+    
+//     for (final list in lists) {
+//       result[list] = getCardsByList(list.id);
+//     }
+    
+//     return result;
+//   }
 
-  // حذف تمامی کارت ممبرهای یک برد - اصلاح: String → int
-  void removeAllCardMembersByBoard(int boardId) { // String → int
-    final List<CardModel> cardsInBoard = [];
+//   // آرشیو
+//   List<BoardModel> getArchivedBoardsByTeam(int teamId) {
+//     return getBoardsByTeam(teamId)
+//         .where((board) => board.deletedAt != null)
+//         .toList();
+//   }
 
-    // پیدا کردن همه کارت‌های این برد
-    final lists = listsByBoard[boardId] ?? [];
-    for (final list in lists) {
-      final cards = cardsByList[list.id] ?? [];
-      cardsInBoard.addAll(cards);
-    }
+//   // به‌روزرسانی اپتیمایزتیک
+//   Future<void> optimisticUpdateCard(CardModel card) async {
+//     // ذخیره در Hive
+//     await HiveController.cardsBox.put(card.id, card);
+    
+//     // به‌روزرسانی روابط
+//     final listId = card.itemListId;
+//     final currentCards = cardsByList[listId] ?? [];
+//     final index = currentCards.indexWhere((c) => c.id == card.id);
+    
+//     if (index != -1) {
+//       currentCards[index] = card;
+//     } else {
+//       currentCards.add(card);
+//     }
+    
+//     cardsByList[listId] = currentCards;
+//     cardsByList.refresh();
+//   }
 
-    // حذف کارت ممبرهای هر کارت
-    for (final card in cardsInBoard) {
-      removeAllCardMembersByCard(card.id);
-    }
-  }
-
-  // ==================== متدهای جدید درخواستی ====================
-
-  // 1. گرفتن تیم با آی‌دی - اصلاح: String → int
-  TeamModel? getTeamById(int teamId) { // String → int
-    return teamsMap[teamId];
-  }
-
-  // 2. گرفتن همه تیم‌ها با بردهایشان (هر تیم شامل لیستی از بردها)
-  Map<int, Map<String, dynamic>> getAllTeamsWithBoards() { // String → int
-    final result = <int, Map<String, dynamic>>{};
-    for (final team in teams) {
-      result[team.id] = {
-        'team': team, 
-        'boards': getBoardsByTeam(team.id) // .toString() حذف شد
-      };
-    }
-    return result;
-  }
-
-  // 3. گرفتن برد با آی‌دی - اصلاح: String → int
-  BoardModel? getBoardById(int boardId) { // String → int
-    return boardsMap[boardId];
-  }
-
-  // 4. گرفتن همه لیست‌های یک برد با کارت‌هایشان - اصلاح: String → int
-  Map<int, Map<String, dynamic>> getBoardListsWithCards(int boardId) { // String → int
-    final result = <int, Map<String, dynamic>>{};
-    final lists = listsByBoard[boardId] ?? [];
-
-    for (final list in lists) {
-      result[list.id] = {
-        'list': list, 
-        'cards': cardsByList[list.id] ?? []
-      };
-    }
-    return result;
-  }
-
-  // ==================== متدهای کمکی اضافی ====================
-
-  // گرفتن بردهای یک تیم - اصلاح: String → int
-  List<BoardModel> getTeamBoards(int teamId) { // String → int
-    return boardsByTeam[teamId] ?? [];
-  }
-
-  // گرفتن لیست‌های یک برد - اصلاح: String → int
-  List<ListModel> getBoardLists(int boardId) { // String → int
-    return listsByBoard[boardId] ?? [];
-  }
-
-  // گرفتن کارت‌های یک لیست - اصلاح: String → int
-  List<CardModel> getListCards(int listId) { // String → int
-    return cardsByList[listId] ?? [];
-  }
-}
+//   // حذف
+//   Future<void> deleteBoard(int boardId) async {
+//     await HiveController.deleteBoard(boardId);
+//     // Hive watcher به صورت خودکار UI را به‌روز می‌کند
+//   }
+// }

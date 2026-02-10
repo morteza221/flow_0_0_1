@@ -7,11 +7,11 @@ import 'package:flow/utils/background_decoration.dart';
 import 'package:flow/utils/check_access.dart';
 import 'package:flow/utils/main_controller.dart';
 import 'package:flow/utils/width_a_height_context.dart';
+import 'package:flow/widget/menus/common/header_menus.dart';
+import 'package:flow/widget/menus/common/style_menu.dart';
 import 'package:flow/widget/menus/board_screen/colors_menu.dart';
 import 'package:flow/widget/menus/board_screen/board_visibility.dart';
 import 'package:flow/widget/menus/common/delete_menu.dart';
-import 'package:flow/widget/menus/common/header_menus.dart';
-import 'package:flow/widget/menus/common/style_menu.dart';
 import 'package:flow/widget/common/scrollbar_side.dart';
 import 'package:flow/widget/common/text_button.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +33,7 @@ class BoardOptionsMenu extends StatefulWidget {
 class _BoardOptionsMenuState extends State<BoardOptionsMenu> {
   int showMenu = 0;
   final MainController controller = Get.find<MainController>();
+  
   BoardModel? board() {
     return controller.getBoardById(widget.boardId);
   }
@@ -140,7 +141,10 @@ class _BoardOptionsMenuState extends State<BoardOptionsMenu> {
 
     return MTextBtn(
       onprossed: () {
-        controller.addOrUpdateBoard(board.copyWith(isStarred: !star));
+        // به‌روزرسانی اپتیمایستیک
+        final updatedBoard = board.copyWith(isStarred: !star);
+        controller.hive.saveBoard(updatedBoard);
+        
         AsyncQueue.addToQueue(
           task: () async {
             await BoardService.toggleStarred(board.id);
@@ -220,9 +224,7 @@ class _BoardOptionsMenuState extends State<BoardOptionsMenu> {
 
   Widget _buildCloseBoard(BoardModel board) {
     return MTextBtn(
-      // beforeIcon: Icons.remove,
       onprossed: () async {
-        //
         setState(() {
           showMenu = 3;
         });
@@ -233,9 +235,7 @@ class _BoardOptionsMenuState extends State<BoardOptionsMenu> {
 
   Widget _buildExitFromBoard(BoardModel board) {
     return MTextBtn(
-      // beforeIcon: Icons.remove,
       onprossed: () async {
-        //
         setState(() {
           showMenu = 3;
         });
@@ -247,10 +247,16 @@ class _BoardOptionsMenuState extends State<BoardOptionsMenu> {
   Widget _buildColorsMenu(BoardModel board) {
     return ColorsMenu(
       onBackgroundSelected: (p0) {
-        controller.addOrUpdateBoard(board.copyWith(background: p0));
+        // به‌روزرسانی اپتیمایستیک
+        final updatedBoard = board.copyWith(background: p0);
+        controller.hive.saveBoard(updatedBoard);
+        
         AsyncQueue.addToQueue(
           task: () async {
-            await BoardService.edit(boardId: board.id.toString(), background: p0.id.toString());
+            await BoardService.edit(
+              boardId: board.id.toString(), 
+              background: p0.id.toString()
+            );
           },
         );
         setState(() => showMenu = 0);
@@ -263,15 +269,17 @@ class _BoardOptionsMenuState extends State<BoardOptionsMenu> {
 
   Widget _buildDeleteMenu(BoardModel board) {
     return DeleteMenu(
-      desc:
-          "می‌توانید تخته های بسته شده را در پایین صفحه خانه خود پیدا کرده و دوباره باز کنید.",
+      desc: "می‌توانید تخته های بسته شده را در پایین صفحه خانه خود پیدا کرده و دوباره باز کنید.",
       title: "بستن تخته ؟",
       marginT: heightContext(context) > 420
           ? 280
           : heightContext(context) - 145,
       onChangedMenu: (p0) => setState(() => showMenu = 0),
       task: () {
-        controller.addOrUpdateBoard(board.copyWith(deletedAt: DateTime.now()));
+        // به‌روزرسانی اپتیمایستیک
+        final archivedBoard = board.copyWith(deletedAt: DateTime.now());
+        controller.hive.saveBoard(archivedBoard);
+        
         AsyncQueue.addToQueue(
           task: () async {
             await BoardService.archive(board.id, context);
@@ -292,7 +300,10 @@ class _BoardOptionsMenuState extends State<BoardOptionsMenu> {
           : heightContext(context) - 145,
       onChangedMenu: (p0) => setState(() => showMenu = 0),
       task: () {
-        controller.addOrUpdateBoard(board.copyWith(deletedAt: DateTime.now()));
+        // به‌روزرسانی اپتیمایستیک
+        final archivedBoard = board.copyWith(deletedAt: DateTime.now());
+        controller.hive.saveBoard(archivedBoard);
+        
         AsyncQueue.addToQueue(
           task: () async {
             await BoardService.archive(board.id, context);

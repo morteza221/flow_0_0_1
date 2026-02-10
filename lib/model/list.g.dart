@@ -8,7 +8,7 @@ part of 'list.dart';
 
 class ListModelAdapter extends TypeAdapter<ListModel> {
   @override
-  final int typeId = 6;
+  final int typeId = 5;
 
   @override
   ListModel read(BinaryReader reader) {

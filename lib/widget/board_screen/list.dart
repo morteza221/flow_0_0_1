@@ -26,7 +26,8 @@ class ListUi extends StatefulWidget {
     super.key,
     required this.archiveList,
     required this.list,
-    required this.onChangedMenu, required this.selectedCardId,
+    required this.onChangedMenu,
+    required this.selectedCardId,
   });
 
   @override
@@ -37,19 +38,17 @@ class _ListUiState extends State<ListUi> {
   final MainController controller = Get.find<MainController>();
   final TextEditingController _cardTitleController = TextEditingController();
   final TextEditingController _listTitleController = TextEditingController();
+
   String get listTitle => _listTitleController.text.trim();
   String get cardTitle => _cardTitleController.text.trim();
+
   bool showTextFieldCard = false;
   bool showTextFieldList = false;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void dispose() {
     _cardTitleController.dispose();
+    _listTitleController.dispose();
     super.dispose();
   }
 
@@ -130,15 +129,7 @@ class _ListUiState extends State<ListUi> {
                     icon: Icons.check,
                     color: Colors.green,
                     ontap: () {
-                      controller.addOrUpdateList(
-                        widget.list.copyWith(title: listTitle),
-                      );
-                      AsyncQueue.addToQueue(
-                        task: () async {
-                          await ListService.edit(widget.list.id.toString(), listTitle);
-                        },
-                      );
-                      setState(() => showTextFieldList = false);
+                      _updateListTitle();
                     },
                   ),
                 ),
@@ -161,9 +152,9 @@ class _ListUiState extends State<ListUi> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: SizedBox(height: 36,
+              child: SizedBox(
+                height: 36,
                 child: MTextBtn(
-                  
                   text: widget.list.title,
                   fontWeight: FontWeight.w500,
                   onprossed: () => setState(() {
@@ -189,7 +180,7 @@ class _ListUiState extends State<ListUi> {
                   child: MIcon(
                     icon: Icons.close,
                     ontap: () {
-                      _archiveList(widget.list.id);
+                      _archiveList();
                     },
                   ),
                 ),
@@ -205,8 +196,13 @@ class _ListUiState extends State<ListUi> {
 
   Widget _buildCardsList() {
     return Obx(() {
-      final cards = controller.getListCards(widget.list.id).where((c) =>c.deletedAt==null ,).toList();
-        cards.sort((a, b) => (a.position).compareTo(b.position));
+      final cards = controller
+          .getCardsByList(widget.list.id)
+          .where((c) => c.deletedAt == null)
+          .toList();
+
+      // مرتب‌سازی بر اساس position
+      cards.sort((a, b) => a.position.compareTo(b.position));
 
       if (cards.isEmpty) {
         return _buildEmptyState();
@@ -232,8 +228,8 @@ class _ListUiState extends State<ListUi> {
                     opacity: 0.4,
                     child: CardWidget(
                       card: card,
-                      onChangedMenu: (p0) => widget.onChangedMenu(p0),
-                      selectedCardId: (p0) => widget.selectedCardId(p0),
+                      onChangedMenu: widget.onChangedMenu,
+                      selectedCardId: widget.selectedCardId,
                     ),
                   ),
                 ),
@@ -243,16 +239,16 @@ class _ListUiState extends State<ListUi> {
               opacity: 0.3,
               child: CardWidget(
                 card: card,
-                onChangedMenu: (p0) => widget.onChangedMenu(p0),
-                selectedCardId: (p0) => widget.selectedCardId(p0),
+                onChangedMenu: widget.onChangedMenu,
+                selectedCardId: widget.selectedCardId,
               ),
             ),
             hapticFeedbackOnStart: true,
             delay: const Duration(milliseconds: 200),
             child: CardWidget(
               card: card,
-              onChangedMenu: (p0) => widget.onChangedMenu(p0),
-              selectedCardId: (p0) => widget.selectedCardId(p0),
+              onChangedMenu: widget.onChangedMenu,
+              selectedCardId: widget.selectedCardId,
             ),
           );
         },
@@ -325,7 +321,7 @@ class _ListUiState extends State<ListUi> {
                 ),
               ],
             ),
-            SizedBox(height: 8,)
+            SizedBox(height: 8),
           ],
         ),
       );
@@ -346,13 +342,14 @@ class _ListUiState extends State<ListUi> {
 
   /// ==================== BUSINESS LOGIC ====================
   void _handleCardDrop(CardModel draggedCard) {
-    // گرفتن کارت‌های فعلی لیست از کنترلر
-    final currentListCards = controller.getListCards(widget.list.id);
+    // اگر کارت قبلاً در همین لیست است، کاری نکن
+    final currentListCards = controller.getCardsByList(widget.list.id);
     if (currentListCards.any((c) => c.id == draggedCard.id)) return;
 
-    // به‌روزرسانی کارت در کنترلر (لیست را تغییر دهید)
-    // controller.updateCardList(draggedCard.id, widget.list.id);
+    // به‌روزرسانی اپتیمایستیک
+    controller.updateCardList(draggedCard.id, widget.list.id);
 
+    // ارسال به سرور
     _updateCardInServer(draggedCard);
 
     print('کارت ${draggedCard.title} به لیست ${widget.list.title} منتقل شد');
@@ -360,11 +357,15 @@ class _ListUiState extends State<ListUi> {
 
   void _updateCardInServer(CardModel card) async {
     try {
-      // await CardService.edit(
-      //   // card.id,
-      //   widget.list.id,
-      //   // بقیه فیلدها
-      // );
+      // به‌روزرسانی کارت در سرور
+      // باید CardService.edit را با پارامترهای مناسب صدا بزنید
+      await CardService.move(
+        cardId: card.id.toString(),
+        listId: widget.list.id.toString(),
+        position: "0",
+
+        // دیگر فیلدهای مورد نیاز
+      );
     } catch (e) {
       print('خطا در آپدیت کارت: $e');
     }
@@ -372,7 +373,8 @@ class _ListUiState extends State<ListUi> {
 
   Future<void> _saveNewCard() async {
     if (cardTitle.isEmpty) return;
-    
+
+    // ایجاد کارت جدید در سرور
     AsyncQueue.addToQueue(
       task: () async {
         await CardService.create(widget.list.id, cardTitle);
@@ -383,28 +385,42 @@ class _ListUiState extends State<ListUi> {
     setState(() => showTextFieldCard = false);
   }
 
-  void _archiveList(listId) async {
-    final MainController mainController = Get.find<MainController>();
-    final list = mainController.repo.listsMap[listId];
-    if (list != null) {
-      // ایجاد نسخه آرشیو شده
-      final archivedList = list.copyWith(deletedAt: DateTime.now());
+  void _updateListTitle() async {
+    if (listTitle.isEmpty) return;
 
-      // ارسال به سرور
-      AsyncQueue.addToQueue(
-        task: () async {
-          await ListService.archived(listId);
-        },
-      );
-      // به‌روزرسانی در مخزن
-      mainController.addOrUpdateList(archivedList);
+    // به‌روزرسانی اپتیمایستیک
+    final updatedList = widget.list.copyWith(title: listTitle);
+    controller.hive.saveList(updatedList);
 
-      MAlert.show(
-        context: context,
-        message: 'لیست "${list.title}" آرشیو شد',
-        type: "success",
-      );
+    // ارسال به سرور
+    AsyncQueue.addToQueue(
+      task: () async {
+        await ListService.edit(widget.list.id.toString(), listTitle);
+      },
+    );
 
-    }
+    setState(() => showTextFieldList = false);
+  }
+
+  void _archiveList() async {
+    // ایجاد نسخه آرشیو شده
+    final archivedList = widget.list.copyWith(deletedAt: DateTime.now());
+
+    // ذخیره در Hive (اپتیمایستیک)
+    controller.hive.saveList(archivedList);
+
+    // ارسال به سرور
+    AsyncQueue.addToQueue(
+      task: () async {
+        await ListService.archived(widget.list.id.toString());
+      },
+    );
+
+    // نمایش پیام موفقیت
+    MAlert.show(
+      context: context,
+      message: 'لیست "${widget.list.title}" آرشیو شد',
+      type: "success",
+    );
   }
 }

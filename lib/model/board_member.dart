@@ -1,7 +1,7 @@
 import 'package:hive/hive.dart';
 part 'board_member.g.dart';
 
-@HiveType(typeId: 5)
+@HiveType(typeId: 4)
 class BoardMemberModel {
   @HiveField(0)
   final int id;

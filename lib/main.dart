@@ -1,4 +1,3 @@
-import 'package:flow/service/auth.dart';
 import 'package:flow/theme/theme.dart';
 import 'package:flow/theme/dark_color.dart';
 import 'package:flow/theme/light_color.dart';
@@ -10,26 +9,30 @@ import 'package:flow/widget/common/circle_loading.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flow/service/auth.dart';
 
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Get a one-time user token for the in app
-  await UserService.init();
-  // save user
-  await UserService().loadUser();
-  if (kIsWeb) {
-    print('🌍 حالت: وب');
-  } else {
-    print('📱 حالت: موبایل');
-  }
-  HiveController.init();
-  Get.put(MainController());
-  Get.put(MessageController());
-  print('🚀 شروع برنامه تست...');
-
-  runApp(MyApp());
+    // Initialize UserService
+    await UserService.init();
+    await UserService().loadUser();
+    
+    // Initialize HiveController (it's a Future)
+    await HiveController().init();
+    
+    // Initialize GetX Controllers
+    // Get.put(HiveController.instance);
+    Get.put(MainController());
+    Get.put(MessageController());
+    
+    if (kIsWeb) {
+      print('🌍 حالت: وب');
+    } else {
+      print('📱 حالت: موبایل');
+    }
+    runApp(MyApp());
 }
 
 class MyApp extends StatefulWidget {

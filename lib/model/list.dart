@@ -1,10 +1,9 @@
 
-import 'package:flow/model/card.dart';
 import 'package:hive/hive.dart';
 
 part 'list.g.dart';
 
-@HiveType(typeId: 6)
+@HiveType(typeId: 5)
 class ListModel {
   @HiveField(0)
   final int id;
@@ -58,7 +57,6 @@ class ListModel {
     String? title,
     int? position,
     int? boardId,
-    List<CardModel>? cards,
     DateTime? deletedAt,
   }) {
     return ListModel(

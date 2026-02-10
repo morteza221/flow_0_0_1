@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flow/service/team_member_service.dart';
 import 'package:flow/utils/width_a_height_context.dart';
+import 'package:flow/widget/menus/common/header_menus.dart';
+import 'package:flow/widget/menus/common/search_member_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flow/config.dart';
 import 'package:flow/model/search_members.dart';
@@ -8,8 +10,6 @@ import 'package:flow/service/board_member_service.dart';
 import 'package:flow/service/search_members.dart';
 import 'package:flow/widget/common/btn.dart';
 import 'package:flow/widget/common/circle_loading.dart';
-import 'package:flow/widget/menus/common/header_menus.dart';
-import 'package:flow/widget/menus/common/search_member_ui.dart';
 import 'package:flow/widget/common/scrollbar_side.dart';
 import 'package:flow/widget/common/text.dart';
 import 'package:flow/widget/common/text_field.dart';

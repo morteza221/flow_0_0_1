@@ -8,7 +8,7 @@ part of 'board_member.dart';
 
 class BoardMemberModelAdapter extends TypeAdapter<BoardMemberModel> {
   @override
-  final int typeId = 5;
+  final int typeId = 4;
 
   @override
   BoardMemberModel read(BinaryReader reader) {

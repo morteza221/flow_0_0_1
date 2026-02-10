@@ -1,9 +1,9 @@
 import 'package:flow/config.dart';
 
 import 'package:flow/widget/common/btn.dart';
+import 'package:flow/widget/common/text.dart';
 import 'package:flow/widget/menus/common/header_menus.dart';
 import 'package:flow/widget/menus/common/style_menu.dart';
-import 'package:flow/widget/common/text.dart';
 import 'package:flutter/material.dart';
 
 class DeleteMenu extends StatelessWidget {

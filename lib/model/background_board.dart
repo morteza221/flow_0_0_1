@@ -1,8 +1,8 @@
 import 'package:hive/hive.dart';
 
-part "bg_board.g.dart";
+part "background_board.g.dart";
 
-@HiveType(typeId: 1) // typeId: 2 (بعد از ActivityModel که 1 بود)
+@HiveType(typeId: 0) 
 class BackgroundBoard {
   @HiveField(0)
   final int id;

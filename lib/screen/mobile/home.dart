@@ -1,6 +1,6 @@
 import 'package:flow/utils/main_controller.dart';
 import 'package:flow/utils/singelton/board_observer.dart';
-import 'package:flow/widget/menus/team_and_home_screen/manager_menu.dart';
+import 'package:flow/widget_menus/team_and_home_screen/manager_menu.dart';
 import 'package:flow/utils/width_a_height_context.dart';
 import 'package:flow/widget/common/app_header.dart';
 import 'package:flow/widget/common/scrollbar_side.dart';
@@ -12,7 +12,7 @@ import 'package:flow/model/board.dart';
 import 'package:flow/model/team.dart';
 import 'package:flow/widget/common/circle_loading.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart'; // اضافه کردن GetX
+import 'package:get/get.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -27,10 +27,8 @@ class _HomeScreenState extends State<HomeScreen> {
   TeamModel? teamSelected;
   int refreshKey = 0;
   int starredRefreshKey = 0;
-  bool isLoading = true;
 
   final MainController mainController = Get.find<MainController>();
-  Worker? _teamsWorker;
 
   @override
   void initState() {
@@ -46,48 +44,25 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
 
-    // راه‌اندازی گوش‌دهنده به تغییرات تیم‌ها
-    _setupTeamListener();
-
-    // بارگذاری اولیه تیم‌ها
-    _loadTeams();
+    // اگر داده‌ای نداریم، بارگذاری کن
+    _checkAndLoadData();
   }
 
-  void _setupTeamListener() {
-    // فقط یک گوش‌دهنده ایجاد کن
-    _teamsWorker = ever(mainController.repo.teams, (_) {
-      if (mounted) {
-        setState(() {});
-      }
-    });
-  }
-
-  Future<void> _loadTeams() async {
+  Future<void> _checkAndLoadData() async {
     try {
-      // اگر داده‌ها خالی هستند، بارگذاری کن
-      if (mainController.repo.teams.isEmpty) {
-        await mainController.loadInitialData();
+      if (mainController.teams.isEmpty && !mainController.isLoading.value) {
+        // این متد باید در MainController تعریف شود
+        mainController.refreshData();
       }
     } catch (e) {
-      print('Error loading teams: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
+      print('Error checking data: $e');
     }
   }
 
   @override
   void dispose() {
-    // حذف گوش‌دهنده برای جلوگیری از memory leak
-    _teamsWorker?.dispose();
-    _teamsWorker = null;
-
-    // تمیزکاری سایر listeners اگر وجود دارد
-    // BoardsObserver().clearStarCallback();
-
+    // تمیزکاری
+    BoardsObserver().clearStarCallback();
     super.dispose();
   }
 
@@ -98,92 +73,88 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
+      body: Obx(() {
+        // استفاده از isLoading از MainController
+        if (mainController.isLoading.value && mainController.teams.isEmpty) {
+          return Center(child: MLoading());
+        }
 
-      body: isLoading
-          ? Center(child: MLoading())
-          : Stack(
+        return Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    AppHeader(
-                      screenWidth: screenWidth,
-                      onChangedMenu: (p0) => setState(() {
-                        showMenu = p0;
-                      }),
-                    ),
-                    Expanded(child: _buildMainDev(screenWidth)),
-                  ],
+                AppHeader(
+                  screenWidth: screenWidth,
+                  onChangedMenu: (p0) => setState(() {
+                    showMenu = p0;
+                  }),
                 ),
-                Positioned.fill(
-                  child: ManagerMenu(
-                    teamSelected: teamSelected,
-                    showMenu: showMenu,
-                    screenWidth: screenWidth,
-                    screenHeight: screenHeight,
-                    // ✅ تغییر این خط
-                    teams: mainController.repo.teams,
-                    onMenuChanged: (value) => setState(() {
-                      showMenu = value;
-                    }),
-                    onThemeChanged: (p) => setState(() {}),
-                  ),
-                ),
+                Expanded(child: _buildMainContent(screenWidth)),
               ],
             ),
+            Positioned.fill(
+              child: ManagerMenu(
+                teamSelected: teamSelected,
+                showMenu: showMenu,
+                screenWidth: screenWidth,
+                screenHeight: screenHeight,
+                // ✅ تغییر: دسترسی مستقیم به تیم‌ها
+                teams: mainController.teams,
+                onMenuChanged: (value) => setState(() {
+                  showMenu = value;
+                }),
+                onThemeChanged: (p) => setState(() {}),
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 
-  Widget _buildMainDev(double screenWidth) {
+  Widget _buildMainContent(double screenWidth) {
     double mainhPaddeing = screenWidth >= 820 ? 48 : 24;
+
     double widthboard() {
-  final double minBoardWidth = 150;
-  final double maxBoardWidth = 350;
-  final double gapPerColumn = 12;
-  
-  double availableWidth = screenWidth - (mainhPaddeing * 2);
-  
-  // محاسبه تعداد ستون‌ها
-  int calculateColumns() {
-    // محاسبه تعداد ستون‌های ممکن بر اساس عرض min
-    int possibleColumns = (availableWidth / minBoardWidth).floor();
-    possibleColumns = possibleColumns.clamp(1, 5); // محدود کردن به 1-5 ستون
-    
-    // تطبیق با breakpoints طراحی
-    if (availableWidth <= 340) return 1;
-    if (availableWidth <= 600) return 2;
-    if (availableWidth <= 820) return 3;
-    if (availableWidth <= 1100) return 4;
-    return 5;
-  }
-  
-  final columns = calculateColumns();
-  
-  // محاسبه عرض برد با در نظر گرفتن گپ‌ها
-  double totalGapWidth = columns * gapPerColumn;
-  double boardWidth = (availableWidth - totalGapWidth) / columns;
-  
-  // اعمال محدودیت‌های min و max
-  return boardWidth.clamp(minBoardWidth, maxBoardWidth);
-}
+      final double minBoardWidth = 150;
+      final double maxBoardWidth = 350;
+      final double gapPerColumn = 12;
+
+      double availableWidth = screenWidth - (mainhPaddeing * 2);
+
+      // محاسبه تعداد ستون‌ها
+      int calculateColumns() {
+        if (availableWidth <= 340) return 1;
+        if (availableWidth <= 600) return 2;
+        if (availableWidth <= 820) return 3;
+        if (availableWidth <= 1100) return 4;
+        return 5;
+      }
+
+      final columns = calculateColumns();
+      double totalGapWidth = columns * gapPerColumn;
+      double boardWidth = (availableWidth - totalGapWidth) / columns;
+
+      return boardWidth.clamp(minBoardWidth, maxBoardWidth);
+    }
 
     return Obx(() {
-      // ✅ تغییر از StreamBuilder به Obx
-      // گرفتن تیم‌ها از Controller
-      final teams = mainController.repo.teams;
-      // همه بردهای ستاره‌دار (بدون توجه به تیم)
-      List<BoardModel> allStarredBoards = mainController.repo
-          .getAllStarredBoards()
-          .where((element) => element.deletedAt == null)
-          .toList();
+      // ✅ دسترسی مستقیم به تیم‌ها
+      final teams = mainController.teams;
+
+      // ✅ نیاز داریم این متد را در MainController اضافه کنیم
+      final allStarredBoards = mainController.getAllStarredBoards();
+
       if (teams.isEmpty) {
         return Center(child: MText(text: "تیمی وجود ندارد"));
       }
+
       return MScrollBar(
         alwaysVisible: true,
         showArrowButtons: false,
         showOnMobile: false,
-        axis: Axis.vertical, // ← مهم
+        axis: Axis.vertical,
         verticalThickness: 10,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: mainhPaddeing),
@@ -206,6 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onChangedMenu: (p0) => setState(() {
                       showMenu = p0;
                       teamSelected = team;
+                      // ✅ تغییر: استفاده از متد selectTeam
                       mainController.selectTeam(team.id);
                     }),
                   ),
@@ -217,5 +189,4 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     });
   }
-
 }

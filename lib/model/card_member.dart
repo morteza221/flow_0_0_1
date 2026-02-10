@@ -3,7 +3,7 @@
 import 'package:hive/hive.dart';
 part 'card_member.g.dart';
 
-@HiveType(typeId:8)
+@HiveType(typeId:7)
 class CardMemberModel {
   @HiveField(0)
   final int id;

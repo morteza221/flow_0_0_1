@@ -1,5 +1,3 @@
-
-
 class SimpleDeletedItems {
   final List<int> teams;
   final List<int> boards;
@@ -8,6 +6,7 @@ class SimpleDeletedItems {
   final List<int> teamMembers;
   final List<int> boardMembers;
   final List<int> cardMembers;
+  final List<int> activities;
 
   SimpleDeletedItems({
     this.teams = const [],
@@ -17,6 +16,7 @@ class SimpleDeletedItems {
     this.teamMembers = const [],
     this.boardMembers = const [],
     this.cardMembers = const [],
+    this.activities = const [],
   });
 
   factory SimpleDeletedItems.fromJson(Map<String, dynamic> json) {
@@ -28,6 +28,7 @@ class SimpleDeletedItems {
       teamMembers: _parseIntList(json['team_members']),
       boardMembers: _parseIntList(json['board_members']),
       cardMembers: _parseCardMemberIds(json['card_members']),
+      activities: _parseCardMemberIds(json['activities']),
     );
   }
 
@@ -63,6 +64,7 @@ class SimpleDeletedItems {
       boards.isEmpty &&
       lists.isEmpty &&
       cards.isEmpty &&
+      activities.isEmpty &&
       teamMembers.isEmpty &&
       boardMembers.isEmpty &&
       cardMembers.isEmpty;
@@ -74,6 +76,4 @@ class SimpleDeletedItems {
     return 'SimpleDeletedItems(teams: $teams, boards: $boards, lists: $lists, cards: $cards, '
         'teamMembers: $teamMembers, boardMembers: $boardMembers, cardMembers: $cardMembers)';
   }
-
-
 }

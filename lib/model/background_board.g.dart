@@ -8,7 +8,7 @@ part of 'background_board.dart';
 
 class BackgroundBoardAdapter extends TypeAdapter<BackgroundBoard> {
   @override
-  final int typeId = 2;
+  final int typeId = 0;
 
   @override
   BackgroundBoard read(BinaryReader reader) {

@@ -8,7 +8,7 @@ part of 'team_members.dart';
 
 class TeamMemberModelAdapter extends TypeAdapter<TeamMemberModel> {
   @override
-  final int typeId = 3;
+  final int typeId = 2;
 
   @override
   TeamMemberModel read(BinaryReader reader) {

@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
 part 'card.g.dart';
-@HiveType(typeId: 7)
+@HiveType(typeId: 6)
 class CardModel {
   @HiveField(0)
   final int id;

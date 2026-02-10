@@ -1,23 +1,22 @@
-// boards_observer.dart
-// for sink starred boards in homeScreen
+// lib/utils/singelton/board_observer.dart
 import 'dart:ui';
 
 class BoardsObserver {
-  static final BoardsObserver _instance = BoardsObserver._();
+  static final BoardsObserver _instance = BoardsObserver._internal();
   factory BoardsObserver() => _instance;
-  BoardsObserver._();
+  BoardsObserver._internal();
 
-  VoidCallback? _onStarChanged;
+  VoidCallback? _starCallback;
 
-  void setStarCallback(VoidCallback callback) {
-    _onStarChanged = callback;
+  void setStarCallback(VoidCallback? callback) {
+    _starCallback = callback;
+  }
+
+  void clearStarCallback() {
+    _starCallback = null;
   }
 
   void notifyStarChanged() {
-    _onStarChanged?.call();
-  }
-
-  void clear() {
-    _onStarChanged = null;
+    _starCallback?.call();
   }
 }

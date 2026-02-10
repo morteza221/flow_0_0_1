@@ -3,7 +3,7 @@ import 'package:hive/hive.dart';
 import 'background_board.dart';
 part 'board.g.dart';
 
-@HiveType(typeId: 4)
+@HiveType(typeId: 3)
 class BoardModel {
   @HiveField(0)
   final int id;

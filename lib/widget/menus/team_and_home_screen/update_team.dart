@@ -34,6 +34,9 @@ class _UpdateTeamMenuState extends State<UpdateTeamMenu> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
 
+
+  final MainController mainController = Get.find<MainController>();
+
   // Getters for cleaned text
   String get name => _nameController.text.trim();
   String get desc => _descController.text.trim();
@@ -245,27 +248,26 @@ class _UpdateTeamMenuState extends State<UpdateTeamMenu> {
     Widget actionBtn() {
       return Row(
         children: [
-          // Update button (enabled only when title is valid)
           SizedBox(
             child: correctTitle
                 ? MBtnLoading(
                     text: "ویرایش",
                     onPressed: () async {
-                      // Save changes to team
                       if (name == currentTeam().name &&
                           desc == currentTeam().description) {
-                        setState(() {
-                          isEditting = false;
-                        });
+                        setState(() => isEditting = false);
                         return;
                       }
+
                       final update = await TeamService.update(
                         isPublic: isPublic(),
                         team: widget.team,
                         name: name,
                         desc: desc,
                       );
-                      Get.find<MainController>().addOrUpdateTeam(update);
+
+                      // ✅ تغییر: استفاده از HiveController
+                      mainController.hive.saveTeam(update);
 
                       setState(() {
                         team = update;
@@ -294,15 +296,10 @@ class _UpdateTeamMenuState extends State<UpdateTeamMenu> {
                   ),
           ),
           const SizedBox(width: 14),
-          // Cancel button
           MBtn(
             color: ThemeHelper.mainText(context),
             text: "انصراف",
-            onprossed: () {
-              setState(() {
-                isEditting = false;
-              });
-            },
+            onprossed: () => setState(() => isEditting = false),
             radius: mSradius,
             fontSize: 14,
             backgroundColor: ThemeHelper.secondBackground(context),
@@ -344,11 +341,11 @@ class _UpdateTeamMenuState extends State<UpdateTeamMenu> {
                       team: currentTeam(),
                       isPublic: !isPublic(),
                     );
-                    Get.find<MainController>().addOrUpdateTeam(update);
 
-                    setState(() {
-                      team = update;
-                    });
+                    // ✅ تغییر: استفاده از HiveController
+                    mainController.hive.saveTeam(update);
+
+                    setState(() => team = update);
                   },
                   text: !isPublic() ? "خصوصی" : "عمومی",
                   backgroundColor: ThemeHelper.secondBackground(context),
@@ -402,11 +399,10 @@ class _UpdateTeamMenuState extends State<UpdateTeamMenu> {
         text: "حذف تیم",
         onprossed: () async {
           await TeamService.delete(widget.team.id);
-          Get.find<MainController>().removeTeam(widget.team.id);
-
-          setState(() {
-            widget.onChangedMenu(0);
-          });
+          // ✅ تغییر: حذف از Hive
+          mainController.hive.deleteTeam(widget.team.id);
+          
+          setState(() => widget.onChangedMenu(0));
         },
         backgroundColor: Colors.redAccent,
         fontSize: 14,

@@ -4,9 +4,9 @@ import 'package:flow/service/background_board_service.dart';
 import 'package:flow/theme/theme_helper.dart';
 import 'package:flow/utils/background_decoration.dart';
 import 'package:flow/widget/common/circle_loading.dart';
+import 'package:flow/widget/common/scrollbar_side.dart';
 import 'package:flow/widget/menus/common/header_menus.dart';
 import 'package:flow/widget/menus/common/style_menu.dart';
-import 'package:flow/widget/common/scrollbar_side.dart';
 import 'package:flutter/material.dart';
 
 class ColorsMenu extends StatefulWidget {

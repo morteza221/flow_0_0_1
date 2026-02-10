@@ -20,7 +20,7 @@ class ListService {
       );
       ListModel data=ListModel.fromJson(jsonDecode(r.body)["list"]);
       dd(data);
-      Get.find<MainController>().addOrUpdateList(data);
+      // Get.find<MainController>().addOrUpdateList(data);
     } catch (e) {
       throw "create list failed. $e";
     }

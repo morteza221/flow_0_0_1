@@ -8,7 +8,7 @@ part of 'activities.dart';
 
 class ActivityModelAdapter extends TypeAdapter<ActivityModel> {
   @override
-  final int typeId = 9;
+  final int typeId = 8;
 
   @override
   ActivityModel read(BinaryReader reader) {

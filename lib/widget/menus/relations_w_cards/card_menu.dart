@@ -80,9 +80,9 @@ class _CardMenuState extends State<CardMenu> {
     final screenHeight = MediaQuery.of(context).size.height;
     return Obx(() {
       CardModel? card = mainController.getCardById(widget.cardId);
-      Map<ListModel, List<CardModel>> lists = mainController.getListsWithCards(
-        widget.boardId,
-      );
+      // ✅ تغییر: استفاده از متد جدید getListsWithCards
+      Map<ListModel, List<CardModel>> lists = mainController.getListsWithCards(widget.boardId);
+      
       List<MessageModel> messages = messageCtrl.getMessagesByCard(
         widget.cardId,
       );
@@ -555,8 +555,7 @@ class _CardMenuState extends State<CardMenu> {
   }
 
   Widget _buildMember(CardModel card) {
-    final List<CardMemberModel> cardMembers = mainController
-        .getCardMembersByCard(widget.cardId);
+    final List<CardMemberModel> cardMembers = mainController.getCardMembersByCard(widget.cardId);
     if (cardMembers.isNotEmpty) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,

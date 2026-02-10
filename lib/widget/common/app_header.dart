@@ -1,12 +1,9 @@
 import 'package:flow/config.dart';
 import 'package:flow/screen/mobile/home.dart';
-import 'package:flow/screen/mobile/search.dart';
 import 'package:flow/theme/theme_helper.dart';
 import 'package:flow/utils/singelton/user_service.dart';
 import 'package:flow/widget/common/btn.dart';
-import 'package:flow/widget/common/icon.dart';
 import 'package:flow/widget/common/profile.dart';
-import 'package:flow/widget/common/text.dart';
 import 'package:flow/widget/menus/common/main_header_style.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

@@ -8,7 +8,7 @@ part of 'card_member.dart';
 
 class CardMemberModelAdapter extends TypeAdapter<CardMemberModel> {
   @override
-  final int typeId = 8;
+  final int typeId = 7;
 
   @override
   CardMemberModel read(BinaryReader reader) {

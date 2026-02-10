@@ -10,12 +10,12 @@ import 'package:flow/utils/async_queue.dart';
 import 'package:flow/utils/check_access.dart';
 import 'package:flow/utils/main_controller.dart';
 import 'package:flow/utils/width_a_height_context.dart';
-import 'package:flow/widget/menus/common/header_menus.dart';
-import 'package:flow/widget/menus/common/style_menu.dart';
 import 'package:flow/widget/common/profile.dart';
 import 'package:flow/widget/common/scrollbar_side.dart';
 import 'package:flow/widget/common/text.dart';
 import 'package:flow/widget/common/text_field.dart';
+import 'package:flow/widget/menus/common/header_menus.dart';
+import 'package:flow/widget/menus/common/style_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -28,7 +28,8 @@ class CardMembersMenu extends StatefulWidget {
     super.key,
     required this.onChangedMenu,
     required this.card,
-    required this.boardId,  this.marginT,
+    required this.boardId,  
+    this.marginT,
   });
 
   @override
@@ -38,7 +39,6 @@ class CardMembersMenu extends StatefulWidget {
 class _CardMembersMenuState extends State<CardMembersMenu> {
   final TextEditingController _searchController = TextEditingController();
   final MainController controller = Get.find<MainController>();
-  // final Set<String> _pendingOperations = {};
   String _searchQuery = '';
 
   @override
@@ -54,12 +54,19 @@ class _CardMembersMenuState extends State<CardMembersMenu> {
         widget.card.id,
       );
       final BoardModel? board = controller.getBoardById(widget.boardId);
-      bool checkAccess = CheckAccess.canEditCard(widget.boardId);
+      
+      if (board == null) {
+        return Center(child: CircularProgressIndicator());
+      }
+      
+      bool checkAccess = CheckAccess.editCardSimple(widget.boardId);
+      
+      // ✅ استفاده از متدهای MainController جدید
       final List<TeamMemberModel> teamMembers = controller.getTeamMembersByTeam(
-        board!.teamId,
+        board.teamId,
       );
-      final List<BoardMemberModel> boardMembers = controller
-          .getBoardMembersByBoard(widget.boardId);
+      
+      final List<BoardMemberModel> boardMembers = controller.getBoardMembersByBoard(widget.boardId);
 
       // اعضای برد که در کارت نیستند
       final boardMembersNotInCard = boardMembers.where((boardMember) {
@@ -68,7 +75,7 @@ class _CardMembersMenuState extends State<CardMembersMenu> {
         );
       }).toList();
 
-      // اعضای تیم که در کارت نیستند (و اگر برد public باشد)
+      // اعضای تیم که در کارت نیستند
       final teamMembersNotInCard = teamMembers.where((teamMember) {
         final isNotInCard = !cardMembers.any(
           (cardMember) => cardMember.memberId == teamMember.userid,
@@ -84,61 +91,47 @@ class _CardMembersMenuState extends State<CardMembersMenu> {
       // اعمال فیلتر جستجو
       final filteredCardMembers = _searchQuery.isEmpty
           ? cardMembers
-          : cardMembers
-                .where(
-                  (member) => member.name.toLowerCase().contains(
-                    _searchQuery.toLowerCase(),
-                  ),
-                  // || member.memberId.toLowerCase().contains(
-                  //   _searchQuery.toLowerCase(),
-                  // ),
-                )
-                .toList();
+          : cardMembers.where((member) => 
+                member.name.toLowerCase().contains(_searchQuery.toLowerCase()),
+              ).toList();
 
       final filteredBoardMembers = _searchQuery.isEmpty
           ? boardMembersNotInCard
-          : boardMembersNotInCard
-                .where(
-                  (member) => member.name.toLowerCase().contains(
-                    _searchQuery.toLowerCase(),
-                  ),
-                  //|| member.userId.toLowerCase().contains(
-                  //   _searchQuery.toLowerCase(),
-                  // ),
-                )
-                .toList();
+          : boardMembersNotInCard.where((member) => 
+                member.name.toLowerCase().contains(_searchQuery.toLowerCase()),
+              ).toList();
 
       final filteredTeamMembers = _searchQuery.isEmpty
           ? teamMembersNotInCard
-          : teamMembersNotInCard
-                .where(
-                  (member) => member.name.toLowerCase().contains(
-                    _searchQuery.toLowerCase(),
-                  ), // ||
-                  // member.userid.toLowerCase().contains(
-                  //   _searchQuery.toLowerCase(),
-                  // ),
-                )
-                .toList();
+          : teamMembersNotInCard.where((member) => 
+                member.name.toLowerCase().contains(_searchQuery.toLowerCase()),
+              ).toList();
 
-      int countMembers =
-          filteredCardMembers.length +
+      int countMembers = filteredCardMembers.length +
           filteredBoardMembers.length +
           filteredTeamMembers.length;
 
-      return Center(child: _buildMenu(countMembers, filteredCardMembers, filteredBoardMembers, filteredTeamMembers, checkAccess),);
+      return Center(
+        child: _buildMenu(
+          countMembers, 
+          filteredCardMembers, 
+          filteredBoardMembers, 
+          filteredTeamMembers, 
+          checkAccess
+        ),
+      );
     });
   }
 
   Widget _buildMenu(
-    countMembers,
-    filteredCardMembers,
-    filteredBoardMembers,
-    filteredTeamMembers,
-    checkAccess,
+    int countMembers,
+    List<CardMemberModel> filteredCardMembers,
+    List<BoardMemberModel> filteredBoardMembers,
+    List<TeamMemberModel> filteredTeamMembers,
+    bool checkAccess,
   ) {
     return StyleMenu(
-      marginT:48,
+      marginT: 48,
       dynamicHeight: true,
       hpadding: 0,
       column: Container(
@@ -277,7 +270,7 @@ class _CardMembersMenuState extends State<CardMembersMenu> {
           ),
         ],
 
-        // اعضای تیم که در کارت نیستند (اگر برد public باشد)
+        // اعضای تیم که در کارت نیستند
         if (teamMembersNotInCard.isNotEmpty) ...[
           SizedBox(height: 16),
           Row(
@@ -341,12 +334,6 @@ class _CardMembersMenuState extends State<CardMembersMenu> {
     required int userId,
     required String userName,
   }) async {
-    // final String operationKey = 'add_$userId';
-
-    // 1. Optimistic UI update
-    // _pendingOperations.add(operationKey);
-    // setState(() {});
-
     // ایجاد عضو کارت جدید
     final newCardMember = CardMemberModel(
       id: DateTime.now().millisecondsSinceEpoch,
@@ -356,43 +343,39 @@ class _CardMembersMenuState extends State<CardMembersMenu> {
       joinedAt: DateTime.now(),
     );
 
-    // اضافه کردن به لیست در کنترلر
-    controller.addOrUpdateCardMember(newCardMember);
+    // ✅ اضافه کردن به Hive
+    controller.hive.saveCardMember(newCardMember);
 
-    // 2. ارسال درخواست به API
+    // ارسال درخواست به API
     await AsyncQueue.addToQueue(
       task: () async {
-        CardMemberService.addMember(cardId: widget.card.id.toString(), memberId: userId.toString());
-      },
-      onSuccess: () {
-        controller.removeCardMember(newCardMember.id);
+        await CardMemberService.addMember(
+          cardId: widget.card.id.toString(), 
+          memberId: userId.toString()
+        );
       },
       onError: (e) {
-        controller.removeCardMember(newCardMember.id);
+        // در صورت خطا، حذف از Hive
+        controller.hive.deleteCardMember(newCardMember.id);
       },
     );
   }
 
   void _removeMemberFromCard(CardMemberModel member) async {
-    // final String operationKey = 'remove_${member.id}';
+    // ✅ حذف از Hive
+    controller.hive.deleteCardMember(member.id);
 
-    // 1. ذخیره نسخه پشتیبان
-    // final memberBackup = member;
-
-    // 2. Optimistic UI update
-    // _pendingOperations.add(operationKey);
-    // setState(() {});
-
-    // حذف از لیست در کنترلر
-    controller.removeCardMember(member.id);
-
-    // 3. ارسال درخواست به API
+    // ارسال درخواست به API
     await AsyncQueue.addToQueue(
       task: () async {
         await CardMemberService.removeMember(
           cardId: widget.card.id.toString(),
           memberId: member.memberId.toString(),
         );
+      },
+      onError: (e) {
+        // در صورت خطا، بازگرداندن به Hive
+        controller.hive.saveCardMember(member);
       },
     );
   }

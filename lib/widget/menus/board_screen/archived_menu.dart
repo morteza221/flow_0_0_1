@@ -77,8 +77,6 @@ class _ArchivesMenuState extends State<ArchivesMenu> {
             ),
           ),
         ),
-
-        // Positioned.fill(child: Container(color: Colors.black12,child: Center(child: DeleteMenu(task:()=>deleteCard , onChangedMenu:(p0){widget.onMenuChanged(p0);}),),))
       ],
     );
   }
@@ -181,7 +179,7 @@ class _ArchivesMenuState extends State<ArchivesMenu> {
           children: archivedList.map((a) {
             return _ArchiveItem(
               title: a.title,
-              onRestore: () => restoreCard(a, archivedList),
+              onRestore: () => restoreCard(a),
               onDelete: () => deleteCard(a.id),
             );
           }).toList(),
@@ -212,18 +210,18 @@ class _ArchivesMenuState extends State<ArchivesMenu> {
   void restoreList(ListModel list) {
     // Optimistic update
     final restoredList = list.copyWith(deletedAt: null);
-    controller.addOrUpdateList(restoredList);
-    controller.repo.listsByBoard.refresh();
+    controller.hive.saveList(restoredList);
+    
     // ارسال به سرور
     AsyncQueue.addToQueue(
       task: () async => await ListService.restore(list.id.toString()),
     );
   }
 
-  void restoreCard(CardModel card, List<CardModel> archive) {
-    // TODO: پیاده‌سازی بازیابی کارت
-    print('بازیابی کارت: ${card.title}');
-    archive.remove(card);
+  void restoreCard(CardModel card) {
+    final restoredCard = card.copyWith(deletedAt: null);
+    controller.hive.saveCard(restoredCard);
+    
     AsyncQueue.addToQueue(
       task: () async {
         await CardService.restore(card.id);
@@ -232,17 +230,20 @@ class _ArchivesMenuState extends State<ArchivesMenu> {
   }
 
   void deleteList(int listId) {
+    // حذف از Hive
+    controller.hive.deleteList(listId);
+    
     AsyncQueue.addToQueue(
       task: () async {
         await ListService.delete(listId.toString());
       },
     );
-    // print('حذف دائمی لیست: $listId');
   }
 
   void deleteCard(int cardId) {
-    // TODO: پیاده‌سازی حذف دائمی کارت
-    print('حذف دائمی کارت: $cardId');
+    // حذف از Hive
+    controller.hive.deleteCard(cardId);
+    
     AsyncQueue.addToQueue(
       task: () async {
         await CardService.delete(cardId);

@@ -4,9 +4,9 @@ import 'package:flow/theme/theme_helper.dart';
 import 'package:flow/utils/async_queue.dart';
 import 'package:flow/utils/main_controller.dart';
 import 'package:flow/utils/width_a_height_context.dart';
+import 'package:flow/widget/common/text.dart';
 import 'package:flow/widget/menus/common/header_menus.dart';
 import 'package:flow/widget/menus/common/style_menu.dart';
-import 'package:flow/widget/common/text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,7 +19,8 @@ class BoardVisibilityMenu extends StatefulWidget {
     super.key,
     required this.visibility,
     required this.onChangedMenu,
-    required this.boardId,  this.inMenu=false,
+    required this.boardId,  
+    this.inMenu = false,
   });
 
   @override
@@ -28,19 +29,24 @@ class BoardVisibilityMenu extends StatefulWidget {
 
 class _BoardVisibilityMenuState extends State<BoardVisibilityMenu> {
   String? v;
-  MainController teamController = Get.find<MainController>();
+  final MainController controller = Get.find<MainController>();
+  
   String currentVisibility() {
-    return teamController.getBoardById(widget.boardId)!.visibility;
+    return controller.getBoardById(widget.boardId)?.visibility ?? widget.visibility;
   }
 
-  void ontap(visibility) async {
-    teamController.optimisticUpdateBoardFields(
-      boardId: widget.boardId,
-      visibility: visibility,
-    );
+  void ontap(String visibility) async {
+    // به‌روزرسانی اپتیمایستیک
+    final board = controller.getBoardById(widget.boardId);
+    if (board != null) {
+      final updatedBoard = board.copyWith(visibility: visibility);
+      controller.hive.saveBoard(updatedBoard);
+    }
+    
     setState(() {
       v = visibility;
     });
+    
     AsyncQueue.addToQueue(
       task: () async {
         await BoardService.edit(
@@ -54,17 +60,19 @@ class _BoardVisibilityMenuState extends State<BoardVisibilityMenu> {
   @override
   Widget build(BuildContext context) {
     double screenWidth = widthContext(context);
-    return GestureDetector(onTap: (){
-      FocusScope.of(context).unfocus();
-      widget.onChangedMenu(0);
-    },behavior: HitTestBehavior.opaque,
+    return GestureDetector(
+      onTap: () {
+        FocusScope.of(context).unfocus();
+        widget.onChangedMenu(0);
+      },
+      behavior: HitTestBehavior.opaque,
       child: Container(
         color: Colors.black26,
         child: StyleMenu(
           mainAxisAlignment: MainAxisAlignment.start,
           height: 282,
           width: screenWidth > 324 ? 334 : null,
-          marginT:widget.inMenu? 232:103,
+          marginT: widget.inMenu ? 232 : 103,
           hpadding: 0,
           column: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -117,8 +125,7 @@ class _BoardVisibilityMenuState extends State<BoardVisibilityMenu> {
               height: 1.6,
               fontSize: 12,
               textAlign: TextAlign.justify,
-              text:
-                  "فقط اعضای تخته می‌توانند این تخته را ببینند . مدیر و مالک گروه میتوانند اعضاء یا تخته را حذف کنند. ",
+              text: "فقط اعضای تخته می‌توانند این تخته را ببینند . مدیر و مالک گروه میتوانند اعضاء یا تخته را حذف کنند.",
             ),
           ],
         ),
@@ -188,8 +195,7 @@ class _BoardVisibilityMenuState extends State<BoardVisibilityMenu> {
               height: 1.6,
               fontSize: 12,
               textAlign: TextAlign.justify,
-              text:
-                  "همه افراد در اینترنت می‌توانند تخته را ببینند اما فقط اعضای تیم می توانند برد رو ویرایش کنند",
+              text: "همه افراد در اینترنت می‌توانند تخته را ببینند اما فقط اعضای تیم می توانند برد رو ویرایش کنند",
             ),
           ],
         ),

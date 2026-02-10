@@ -38,27 +38,26 @@ class _MoveCardMenuState extends State<MoveCardMenu> {
   ListModel currentList() {
     return selectedList ??
         widget.lists.keys
-            .where(
-              (l) => l.id == widget.card.itemListId && l.deletedAt == null,
-            ) // اضافه شده
+            .where((l) => l.id == widget.card.itemListId && l.deletedAt == null)
             .first;
   }
 
-  // محاسبه موقعیت پیش‌فرض
-int calculateDefaultPosition() {
-  final isSameList = currentList().id == widget.card.itemListId;
-  final allCards = widget.lists[currentList()] ?? [];
-  final activeCards = allCards.where((card) => card.deletedAt == null).toList();
+  int calculateDefaultPosition() {
+    final isSameList = currentList().id == widget.card.itemListId;
+    final allCards = widget.lists[currentList()] ?? [];
+    final activeCards = allCards
+        .where((card) => card.deletedAt == null)
+        .toList();
 
-  if (isSameList) {
-    // موقعیت کارت در میان کارت‌های فعال
-    final activePosition = activeCards.indexWhere((card) => card.id == widget.card.id);
-    return activePosition >= 0 ? activePosition : activeCards.length;
-  } else {
-    // اگر به لیست دیگری می‌رود، آخرین موقعیت در بین کارت‌های فعال
-    return activeCards.length;
+    if (isSameList) {
+      final activePosition = activeCards.indexWhere(
+        (card) => card.id == widget.card.id,
+      );
+      return activePosition >= 0 ? activePosition : activeCards.length;
+    } else {
+      return activeCards.length;
+    }
   }
-}
 
   int currentPosition() {
     return selectedPosition ?? calculateDefaultPosition();
@@ -67,9 +66,10 @@ int calculateDefaultPosition() {
   void updateListOptions() {
     listoptions.clear();
     widget.lists.forEach((key, value) {
-      // فیلتر: فقط لیست‌هایی که آرشیو نشده‌اند
       if (key.deletedAt == null) {
-        listoptions.add(SelectOption(value: key.id.toString(), label: key.title));
+        listoptions.add(
+          SelectOption(value: key.id.toString(), label: key.title),
+        );
       }
     });
   }
@@ -77,21 +77,15 @@ int calculateDefaultPosition() {
   void updatePositionOptions() {
     positionOptions.clear();
 
-    // ۱. دریافت کارت‌های لیست جاری و فیلتر کردن کارت‌های آرشیو شده
     final allCards = widget.lists[currentList()] ?? [];
     final activeCards = allCards
         .where((card) => card.deletedAt == null)
         .toList();
-
     final isSameList = currentList().id == widget.card.itemListId;
 
-    // ۲. اگر در لیست خودش هستیم
     if (isSameList) {
-      // فقط بر اساس کارت‌های فعال حلقه بزنیم
       for (int i = 0; i < activeCards.length; i++) {
-        // موقعیت کارت فعلی در میان کارت‌های فعال را پیدا کن
         if (activeCards[i].id == widget.card.id) {
-          // موقعیت کارت جاری را در لیست فعال‌ها نشان نده (چون در حال انتقال است)
           continue;
         }
         positionOptions.add(
@@ -99,7 +93,6 @@ int calculateDefaultPosition() {
         );
       }
     } else {
-      // ۳. اگر به لیست دیگری منتقل می‌شود
       for (int i = 0; i <= activeCards.length; i++) {
         positionOptions.add(
           SelectOption(value: i.toString(), label: (i + 1).toString()),
@@ -133,7 +126,6 @@ int calculateDefaultPosition() {
     );
   }
 
-  /// هدر منوی انتقال کارت
   Widget _buildHeaderMenu() {
     return HeaderMenus(
       height: 32,
@@ -142,7 +134,6 @@ int calculateDefaultPosition() {
     );
   }
 
-  /// بخش انتخاب موقعیت جدید
   Widget _buildSelctorPosition() {
     return Row(
       children: [
@@ -181,11 +172,9 @@ int calculateDefaultPosition() {
                 onChanged: (value) {
                   setState(() {
                     selectedList = widget.lists.keys
-                        .where((e) => e.id == value)
+                        .where((e) => e.id == int.parse(value))
                         .first;
-                    // ریست کردن موقعیت انتخاب شده
                     selectedPosition = null;
-                    // به‌روزرسانی موقعیت‌ها برای لیست جدید
                     updatePositionOptions();
                   });
                 },
@@ -198,7 +187,6 @@ int calculateDefaultPosition() {
     );
   }
 
-  ///دکمه انتقال
   Widget _buildMoveBtn() {
     return Row(
       children: [
@@ -206,8 +194,6 @@ int calculateDefaultPosition() {
           text: "انتقال",
           onprossed: () async {
             widget.onChangedMenu(0);
-            dd("${currentList().id} + ${currentPosition().toString()}");
-            dd(widget.card.id);
             _handleMove();
           },
           radius: mSradius,
@@ -219,21 +205,20 @@ int calculateDefaultPosition() {
   }
 
   void _handleMove() async {
+    // ✅ به‌روزرسانی اپتیمایستیک
+    controller.updateCardList(widget.card.id, currentList().id);
+
     AsyncQueue.addToQueue(
       task: () async {
         await CardService.move(
-          widget.card.id.toString(),
-          currentList().id.toString(),
-          (currentPosition() + 1).toString(),
+          cardId: widget.card.id.toString(),
+          listId: currentList().id.toString(),
+          position: (currentPosition() + 1).toString(),
         );
       },
-      onSuccess: () {
-        controller.optimisticUpdateCard(
-          widget.card.copyWith(
-            itemListId: currentList().id,
-            position: currentPosition(),
-          ),
-        );
+      onError: (e) {
+        // در صورت خطا، بازگرداندن به لیست قبلی
+        controller.updateCardList(widget.card.id, widget.card.itemListId);
       },
     );
   }

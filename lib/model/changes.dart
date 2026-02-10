@@ -1,5 +1,3 @@
-
-
 import 'package:flow/model/activities.dart';
 import 'package:flow/model/board.dart';
 import 'package:flow/model/board_member.dart';
