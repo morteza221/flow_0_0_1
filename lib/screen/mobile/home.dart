@@ -1,16 +1,14 @@
 import 'package:flow/utils/main_controller.dart';
 import 'package:flow/utils/singelton/board_observer.dart';
-import 'package:flow/widget_menus/team_and_home_screen/manager_menu.dart';
 import 'package:flow/utils/width_a_height_context.dart';
 import 'package:flow/widget/common/app_header.dart';
 import 'package:flow/widget/common/scrollbar_side.dart';
 import 'package:flow/widget/common/text.dart';
 import 'package:flow/widget/home_screen/starred_boards_ui.dart';
 import 'package:flow/widget/home_screen/team_ui.dart';
-import 'package:flow/config.dart';
-import 'package:flow/model/board.dart';
 import 'package:flow/model/team.dart';
 import 'package:flow/widget/common/circle_loading.dart';
+import 'package:flow/widget/menus/team_and_home_screen/manager_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

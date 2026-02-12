@@ -11,6 +11,7 @@ import 'package:flow/widget/common/text_button.dart';
 import 'package:flow/widget/common/text_field.dart';
 import 'package:flow/widget/menus/board_screen/manager_board_menu.dart';
 import 'package:flow/widget/menus/relations_w_cards/card_menu.dart';
+import 'package:flow/widget/menus/team_and_home_screen/manager_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -22,7 +23,6 @@ import 'package:flow/utils/async_queue.dart';
 import 'package:flow/utils/background_decoration.dart';
 import 'package:flow/widget/board_screen/board_header.dart';
 import 'package:flow/widget/board_screen/list.dart';
-import 'package:flow/widget_menus/team_and_home_screen/manager_menu.dart';
 import 'package:flow/widget/common/snap_scroll.dart';
 import 'package:flow/widget/common/app_header.dart';
 import 'package:flow/widget/common/circle_loading.dart';
